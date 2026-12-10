@@ -1,4 +1,4 @@
-package com.noirstudio.admin;
+﻿package com.nexus.veloura;
 
 import com.getcapacitor.BridgeActivity;
 

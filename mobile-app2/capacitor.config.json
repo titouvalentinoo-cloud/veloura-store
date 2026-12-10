@@ -1,6 +1,5 @@
-{
+﻿{
   "appId": "com.nexus.veloura.admin",
   "appName": "VELOURA Admin",
-  "webDir": "www",
-  "bundledWebRuntime": false
+  "webDir": "www"
 }
