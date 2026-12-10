@@ -1,0 +1,27 @@
+﻿{
+  "hosting": {
+    "site": "blackcode-store",
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "downloads/**",
+      "mobile-app1/**",
+      "mobile-app2/**",
+      "**/*.apk",
+      "**/*.exe",
+      "**/*.bat",
+      "**/*.sh",
+      "**/*.jar",
+      "**/*.zip",
+      "**/*.md"
+    ],
+    "rewrites": [
+      {
+        "source": "/admin",
+        "destination": "/app2/index.html"
+      }
+    ]
+  }
+}

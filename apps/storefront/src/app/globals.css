@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-primary: #ffffff;
+  --bg-studio: #f5f4f0;
+  --text-primary: #111111;
+  --border-hairline: #e5e5e5;
+  --accent-sale: #b91c1c;
+}
+
+html,
+body {
+  background-color: #ffffff;
+  color: #111111;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+[dir='rtl'] body {
+  font-family: var(--font-cairo), system-ui, sans-serif;
+}

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">VELOURA Admin</string>
+    <string name="title_activity_main">VELOURA Admin</string>
+    <string name="package_name">com.nexus.veloura.admin</string>
+    <string name="custom_url_scheme">com.nexus.veloura.admin</string>
+</resources>

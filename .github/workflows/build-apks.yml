@@ -1,0 +1,54 @@
+﻿name: Build VELOURA APKs
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-apks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Sync & Build App 1 (Customer Storefront)
+        run: |
+          cd mobile-app1
+          npm install
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Sync & Build App 2 (Admin & Inventory)
+        run: |
+          cd mobile-app2
+          npm install
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload App 1 APK (Customer)
+        uses: actions/upload-artifact@v4
+        with:
+          name: veloura-customer-app1-debug
+          path: mobile-app1/android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload App 2 APK (Admin)
+        uses: actions/upload-artifact@v4
+        with:
+          name: veloura-admin-app2-debug
+          path: mobile-app2/android/app/build/outputs/apk/debug/app-debug.apk

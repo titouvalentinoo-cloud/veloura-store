@@ -1,0 +1,3799 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VELOURA Admin — Private Seller &amp; Editor Portal</title>
+  <link rel="icon" type="image/png" href="../images/favicon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32x32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            studio: {
+              bg: '#FFFFFF',
+              card: '#F9F8F6',
+              subtle: '#F9F8F6',
+              border: '#E5E5E5',
+              ink: '#111111',
+              muted: '#6B7280',
+              rose: '#E11D74',
+              crimson: '#E11D74',
+              emerald: '#15803D'
+            }
+          },
+          fontFamily: {
+            serif: ['Cormorant Garamond', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'Cairo', 'sans-serif'],
+            arabic: ['Cairo', 'Plus Jakarta Sans', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root { --primary: #E11D74; --btn-bg: #E11D74; --btn-hover: #BE185D; --accent: #E11D74; }
+    * { box-sizing: border-box; }
+    body {
+      background-color: #FFFFFF;
+      color: #111111;
+      font-family: 'Inter', 'Cairo', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    html[dir="rtl"] body {
+      font-family: 'Cairo', 'Inter', sans-serif;
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #FFFFFF; }
+    ::-webkit-scrollbar-thumb { background: #D4D4D4; }
+    ::-webkit-scrollbar-thumb:hover { background: #111111; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-view { animation: fadeSlide 0.22s ease-out forwards; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media (max-width: 768px) {
+      #modal-content {
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: 92vh !important;
+        border-radius: 16px 16px 0 0 !important;
+        padding: 16px !important;
+      }
+      #modal-content input, #modal-content select, #modal-content textarea {
+        font-size: 16px !important;
+      }
+    }
+    @media (max-width: 768px) {
+      #modal-content {
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: 92vh !important;
+        border-radius: 16px 16px 0 0 !important;
+        padding: 16px !important;
+      }
+      #modal-content input, #modal-content select, #modal-content textarea {
+        font-size: 16px !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-white text-[#111111] min-h-screen flex flex-col selection:bg-[#E11D74] selection:text-white">
+
+  <!-- TOP STATUS BAR -->
+  <div class="bg-[#111111] text-white text-[11px] tracking-[0.16em] uppercase py-2 px-4 flex items-center justify-between">
+    <span class="flex items-center gap-2">
+      <span class="w-1.5 h-1.5 rounded-full bg-[#22C55E] animate-pulse"></span>
+      <span data-i18n="syncStatus">APP 2 • LIVE SYNC WITH STOREFRONT</span>
+    </span>
+    <span class="hidden sm:inline opacity-75">OWNER / EDITOR PORTAL</span>
+  </div>
+
+  <!-- EDITORIAL ADMIN HEADER -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E5E5E5]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <button onclick="setActiveTab('hub')" class="flex items-center gap-2.5 text-start">
+        <span class="font-serif text-xl sm:text-2xl font-bold tracking-[0.18em] text-[#111111] uppercase" style="font-family: 'Cormorant Garamond', Georgia, serif;">VELOURA</span>
+        <span class="text-sm sm:text-base font-bold tracking-[0.18em] uppercase text-[#111111]" id="header-brand-title">
+          VELOURA ADMIN
+        </span>
+      </button>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="undo-header-btn" onclick="performUndo()" disabled class="hidden px-3 py-1.5 border border-[#111111] bg-white text-[#111111] text-xs font-bold uppercase tracking-wider hover:bg-[#111111] hover:text-white transition disabled:opacity-35 disabled:cursor-not-allowed flex items-center gap-1.5">
+          <span>↩ Undo</span>
+          <span id="undo-count-badge" class="hidden text-[10px] bg-[#F5F4F0] text-[#111111] px-1.5">0</span>
+        </button>
+
+        <button onclick="toggleLanguage()" class="text-xs font-semibold tracking-wider uppercase px-2.5 py-1.5 border border-[#E5E5E5] hover:border-[#E11D74] transition">
+          <span id="lang-toggle-label">FR / AR</span>
+        </button>
+
+        <button id="lock-header-btn" onclick="lockAdminApp()" class="hidden px-3 py-1.5 bg-[#E11D74] hover:bg-[#BE185D] text-white text-xs font-semibold uppercase tracking-wider hover:opacity-85 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 stroke-white" fill="none" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+          </svg>
+          <span data-i18n="lockBtn">Lock</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- NAVIGATION TABS (Visible once unlocked) -->
+    <nav id="admin-top-nav" class="hidden border-t border-[#E5E5E5] bg-[#FAFAFA]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar py-2" id="admin-tabs-container">
+        <!-- Rendered dynamically -->
+      </div>
+    </nav>
+  </header>
+
+  <!-- MAIN ADMIN VIEWPORT -->
+  <main id="admin-viewport" class="flex-1 w-full"></main>
+
+  <!-- MODAL CONTAINER (Add/Edit Product, Slip Preview) -->
+  <div id="modal-overlay" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+    <div id="modal-content" class="bg-white border border-[#E5E5E5] w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl animate-view"></div>
+  </div>
+
+  <!-- TOAST NOTIFICATION AREA -->
+  <div id="toast-area" class="fixed bottom-5 end-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <script>
+    /*************************************************************************
+     * 1. FIREBASE REALTIME DATABASE + OFFLINE LOCALSTORAGE FALLBACK
+     *************************************************************************/
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyA2Vr4CYAL9y0zlIKlPo7Tnyt5epx3JyrQ",
+      authDomain: "abderrahmane-bd.firebaseapp.com",
+      databaseURL: "https://abderrahmane-bd-default-rtdb.firebaseio.com",
+      projectId: "abderrahmane-bd",
+      storageBucket: "abderrahmane-bd.firebasestorage.app",
+      messagingSenderId: "601403524823",
+      appId: "1:601403524823:web:128bcad8278be23bd6d292",
+      measurementId: "G-1SQWF90QMJ"
+    };
+
+    const KEYS = {
+      PRODUCTS: "veloura_products_v1",
+      ORDERS: "veloura_orders_v1",
+      SETTINGS: "veloura_settings_v1",
+      PROMO_CODES: "veloura_promo_codes_v1",
+      BUY_RECORDS: "veloura_buy_records_v1"
+    };
+
+    const KEY_TO_FIREBASE_NODE = {
+      [KEYS.PRODUCTS]: "stores/veloura/products",
+      [KEYS.ORDERS]: "stores/veloura/orders",
+      [KEYS.SETTINGS]: "stores/veloura/settings",
+      [KEYS.PROMO_CODES]: "stores/veloura/promo_codes",
+      [KEYS.BUY_RECORDS]: "stores/veloura/buy_records"
+    };
+
+    let firebaseDb = null;
+    function getFirebaseDb() {
+      if (firebaseDb) return firebaseDb;
+      const isConfigured =
+        typeof firebase !== "undefined" &&
+        FIREBASE_CONFIG.apiKey &&
+        !FIREBASE_CONFIG.apiKey.startsWith("YOUR_") &&
+        FIREBASE_CONFIG.databaseURL &&
+        !FIREBASE_CONFIG.databaseURL.includes("YOUR_PROJECT_ID");
+      if (!isConfigured) return null;
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+        firebaseDb = firebase.database();
+        return firebaseDb;
+      } catch (err) {
+        console.warn("Firebase init fallback to offline localStorage:", err);
+        return null;
+      }
+    }
+
+    const WILAYAS_MAP = {
+      "01": "01 - Adrar", "02": "02 - Chlef", "03": "03 - Laghouat", "04": "04 - Oum El Bouaghi",
+      "05": "05 - Batna", "06": "06 - Béjaïa", "07": "07 - Biskra", "08": "08 - Béchar",
+      "09": "09 - Blida", "10": "10 - Bouira", "11": "11 - Tamanrasset", "12": "12 - Tébessa",
+      "13": "13 - Tlemcen", "14": "14 - Tiaret", "15": "15 - Tizi Ouzou", "16": "16 - Alger",
+      "17": "17 - Djelfa", "18": "18 - Jijel", "19": "19 - Sétif", "20": "20 - Saïda",
+      "21": "21 - Skikda", "22": "22 - Sidi Bel Abbès", "23": "23 - Annaba", "24": "24 - Guelma",
+      "25": "25 - Constantine", "26": "26 - Médéa", "27": "27 - Mostaganem", "28": "28 - M'Sila",
+      "29": "29 - Mascara", "30": "30 - Ouargla", "31": "31 - Oran", "32": "32 - El Bayadh",
+      "33": "33 - Illizi", "34": "34 - Bordj Bou Arreridj", "35": "35 - Boumerdès", "36": "36 - El Tarf",
+      "37": "37 - Tindouf", "38": "38 - Tissemsilt", "39": "39 - El Oued", "40": "40 - Khenchela",
+      "41": "41 - Souk Ahras", "42": "42 - Tipaza", "43": "43 - Mila", "44": "44 - Aïn Defla",
+      "45": "45 - Naâma", "46": "46 - Aïn Témouchent", "47": "47 - Ghardaïa", "48": "48 - Relizane",
+      "49": "49 - Timimoun", "50": "50 - Bordj Badji Mokhtar", "51": "51 - Ouled Djellal",
+      "52": "52 - Béni Abbès", "53": "53 - In Salah", "54": "54 - In Guezzam", "55": "55 - Touggourt",
+      "56": "56 - Djanet", "57": "57 - El M'Ghair", "58": "58 - El Meniaa"
+    };
+
+    const STUDIO_PRESET_IMAGES = [
+      { label: "Oversized Tee", url: "../images/prod-rouge-mat.jpg" },
+      { label: "Cable Sweater", url: "../images/cable-sweater.jpg" },
+      { label: "Linen Overshirt Green", url: "../images/linen-overshirt-green.jpg" },
+      { label: "Merino Half-Zip Camel", url: "../images/merino-halfzip-camel.jpg" },
+      { label: "Harrington Jacket", url: "../images/harrington-jacket.jpg" },
+      { label: "Trench Coat", url: "../images/prod-fond-teint.jpg" }
+    ];
+
+    
+    function resolveRealJpgPath(url, fallbackUrl) {
+      const basePrefix = "../images/";
+      const raw = String(url || "").trim();
+      if (!raw || /\.svg(\?|$)/i.test(raw) || raw.includes("image_generation_content") || raw.startsWith("data:image/svg")) {
+        return fallbackUrl;
+      }
+      if (raw.startsWith("./images/") || raw.startsWith("../images/")) {
+        return basePrefix + raw.replace(/^\.\.\/images\//, "").replace(/^\.\/images\//, "");
+      }
+      return raw;
+    }
+
+    const DEFAULT_SETTINGS = {
+      brandName: "VELOURA",
+      whatsappNumber: "213550123456",
+      contactPhone: "0550 12 34 56",
+      adminPin: "123456",
+      stopDeskBaseFee: 400,
+      homeDeliveryBaseFee: 600,
+      returnPenaltyCost: 300
+    };
+
+    const DEFAULT_PRODUCTS = [
+      {
+            "id": "veloura-rouge-velours",
+            "titleFr": "Rouge à Lèvres Liquide Velours Mat",
+            "titleAr": "أحمر شفاه سائل مخملي مطفي",
+            "category": "Lèvres",
+            "subCategory": "LÈVRES VELOURS",
+            "gender": "Women",
+            "productType": "makeup",
+            "variantType": "shades_only",
+            "tag": "Tendance",
+            "costPrice": 1100,
+            "price": 2200,
+            "oldPrice": null,
+            "sizes": [
+                  "Standard"
+            ],
+            "images": [
+                  "../images/prod-rouge-mat.jpg"
+            ],
+            "colorImages": {
+                  "Rosewood 01": "../images/prod-rouge-mat.jpg",
+                  "Velvet Nude 02": "../images/prod-huile-levres.jpg",
+                  "Berry Noir 03": "../images/prod-rouge-mat.jpg",
+                  "Rouge Rubis 04": "../images/prod-rouge-mat.jpg"
+            },
+            "colors": [
+                  {
+                        "nameFr": "Rosewood 01",
+                        "nameAr": "خشب الورد 01",
+                        "hex": "#E11D74",
+                        "image": "../images/prod-rouge-mat.jpg"
+                  },
+                  {
+                        "nameFr": "Velvet Nude 02",
+                        "nameAr": "نيود مخملي 02",
+                        "hex": "#C68B77",
+                        "image": "../images/prod-huile-levres.jpg"
+                  },
+                  {
+                        "nameFr": "Berry Noir 03",
+                        "nameAr": "توتي داكن 03",
+                        "hex": "#7B2446",
+                        "image": "../images/prod-rouge-mat.jpg"
+                  },
+                  {
+                        "nameFr": "Rouge Rubis 04",
+                        "nameAr": "أحمر ياقوتي 04",
+                        "hex": "#9E1B32",
+                        "image": "../images/prod-rouge-mat.jpg"
+                  }
+            ],
+            "stockByColorAndSize": {
+                  "Rosewood 01": {
+                        "Standard": 18
+                  },
+                  "Velvet Nude 02": {
+                        "Standard": 15
+                  },
+                  "Berry Noir 03": {
+                        "Standard": 12
+                  },
+                  "Rouge Rubis 04": {
+                        "Standard": 14
+                  }
+            },
+            "variants": {
+                  "Rosewood 01|Standard": 18,
+                  "Velvet Nude 02|Standard": 15,
+                  "Berry Noir 03|Standard": 12,
+                  "Rouge Rubis 04|Standard": 14
+            },
+            "descFr": "Rouge à lèvres liquide haute pigmentation au fini velours mat sans transfert, enrichi en beurre de karité et vitamine E.",
+            "descAr": "أحمر شفاه سائل غني بالأصباغ بلمسة مخملية مطفية ثابتة، غني بزبدة الشيا وفيتامين E.",
+            "detailsFr": "• Tenue longue durée 12h sans dessécher\n• Pigments purs dès le premier passage\n• Applicateur précision couture (6 ml)",
+            "detailsAr": "• ثبات يدوم 12 ساعة دون جفاف\n• لون غني من التمريرة الأولى\n• أداة تطبيق دقيقة (6 مل)"
+      },
+      {
+            "id": "veloura-fond-teint",
+            "titleFr": "Fond de Teint Fluide Éclat Soyeux",
+            "titleAr": "كريم أساس سائل إشراقة الحرير",
+            "category": "Teint",
+            "subCategory": "TEINT & ÉCLAT",
+            "gender": "Women",
+            "productType": "makeup",
+            "variantType": "shades_and_ml",
+            "tag": "Nouveau",
+            "costPrice": 1900,
+            "price": 3600,
+            "oldPrice": null,
+            "sizes": [
+                  "30 ml",
+                  "50 ml"
+            ],
+            "images": [
+                  "../images/prod-fond-teint.jpg"
+            ],
+            "colorImages": {
+                  "Ivory 01": "../images/prod-fond-teint.jpg",
+                  "Warm Honey 02": "../images/prod-fond-teint.jpg",
+                  "Caramel Doré 03": "../images/prod-fond-teint.jpg",
+                  "Moka Satin 04": "../images/prod-fond-teint.jpg"
+            },
+            "colors": [
+                  {
+                        "nameFr": "Ivory 01",
+                        "nameAr": "عاجي 01",
+                        "hex": "#F3D9C6",
+                        "image": "../images/prod-fond-teint.jpg"
+                  },
+                  {
+                        "nameFr": "Warm Honey 02",
+                        "nameAr": "عسلي دافئ 02",
+                        "hex": "#E2B89B",
+                        "image": "../images/prod-fond-teint.jpg"
+                  },
+                  {
+                        "nameFr": "Caramel Doré 03",
+                        "nameAr": "كراميل ذهبي 03",
+                        "hex": "#C9946E",
+                        "image": "../images/prod-fond-teint.jpg"
+                  },
+                  {
+                        "nameFr": "Moka Satin 04",
+                        "nameAr": "موكا ساتان 04",
+                        "hex": "#9B6B4D",
+                        "image": "../images/prod-fond-teint.jpg"
+                  }
+            ],
+            "stockByColorAndSize": {
+                  "Ivory 01": {
+                        "30 ml": 12,
+                        "50 ml": 8
+                  },
+                  "Warm Honey 02": {
+                        "30 ml": 16,
+                        "50 ml": 10
+                  },
+                  "Caramel Doré 03": {
+                        "30 ml": 10,
+                        "50 ml": 6
+                  },
+                  "Moka Satin 04": {
+                        "30 ml": 8,
+                        "50 ml": 5
+                  }
+            },
+            "variants": {
+                  "Ivory 01|30 ml": 12,
+                  "Ivory 01|50 ml": 8,
+                  "Warm Honey 02|30 ml": 16,
+                  "Warm Honey 02|50 ml": 10,
+                  "Caramel Doré 03|30 ml": 10,
+                  "Caramel Doré 03|50 ml": 6,
+                  "Moka Satin 04|30 ml": 8,
+                  "Moka Satin 04|50 ml": 5
+            },
+            "descFr": "Fond de teint fluide seconde peau à couvrance modulable et éclat naturel soyeux pendant 24 heures.",
+            "descAr": "كريم أساس سائل بملمس البشرة الثانية وتغطية قابلة للتعديل مع إشراقة حريرية تدوم 24 ساعة.",
+            "detailsFr": "• Flacon pompe verre givré 30 ml / 50 ml\n• Formule hydratante à l'acide hyaluronique\n• Fini lumineux non comédogène",
+            "detailsAr": "• عبوة زجاجية فاخرة 30 مل / 50 مل\n• تركيبة مرطبة بحمض الهيالورونيك\n• لمسة مضيئة لا تسد المسام"
+      },
+      {
+            "id": "veloura-palette-rose",
+            "titleFr": "Palette Yeux Rose Quartz — 12 Teintes",
+            "titleAr": "باليت ظلال عيون روز كوارتز — 12 لوناً",
+            "category": "Yeux",
+            "subCategory": "REGARD & YEUX",
+            "gender": "Women",
+            "productType": "makeup",
+            "variantType": "shades_only",
+            "tag": "Nouveau",
+            "costPrice": 2300,
+            "price": 4200,
+            "oldPrice": 4900,
+            "sizes": [
+                  "Standard"
+            ],
+            "images": [
+                  "../images/prod-palette-rose.jpg"
+            ],
+            "colorImages": {
+                  "Rose Quartz 01": "../images/prod-palette-rose.jpg",
+                  "Prune Velours 02": "../images/prod-palette-rose.jpg"
+            },
+            "colors": [
+                  {
+                        "nameFr": "Rose Quartz 01",
+                        "nameAr": "روز كوارتز 01",
+                        "hex": "#D88C9A",
+                        "image": "../images/prod-palette-rose.jpg"
+                  },
+                  {
+                        "nameFr": "Prune Velours 02",
+                        "nameAr": "برقوقي مخملي 02",
+                        "hex": "#7B4B5A",
+                        "image": "../images/prod-palette-rose.jpg"
+                  }
+            ],
+            "stockByColorAndSize": {
+                  "Rose Quartz 01": {
+                        "Standard": 14
+                  },
+                  "Prune Velours 02": {
+                        "Standard": 12
+                  }
+            },
+            "variants": {
+                  "Rose Quartz 01|Standard": 14,
+                  "Prune Velours 02|Standard": 12
+            },
+            "descFr": "Harmonie de 12 fards mats veloutés, nacrés et pailletés aux tons rose quartz, champagne et prune couture.",
+            "descAr": "تشكيلة من 12 ظل عيون مطفي ولامع بدرجات الروز كوارتز والشامبانيا والبرقوقي.",
+            "detailsFr": "• 12 teintes ultra-pigmentées et faciles à estomper\n• Miroir panoramique intégré\n• Sans parabènes",
+            "detailsAr": "• 12 درجة غنية سهلة الدمج\n• مرآة مدمجة أنيقة\n• خالية من البارابين"
+      },
+      {
+            "id": "veloura-blush-liquide",
+            "titleFr": "Blush Liquide Joues de Soie",
+            "titleAr": "بلاشر سائل حريري للخدود",
+            "category": "Teint",
+            "subCategory": "TEINT & ÉCLAT",
+            "gender": "Women",
+            "productType": "makeup",
+            "variantType": "shades_only",
+            "tag": "Tendance",
+            "costPrice": 1200,
+            "price": 2400,
+            "oldPrice": null,
+            "sizes": [
+                  "Standard"
+            ],
+            "images": [
+                  "../images/prod-blush-liquide.jpg"
+            ],
+            "colorImages": {
+                  "Pétale Rose 01": "../images/prod-blush-liquide.jpg",
+                  "Pêche Lumière 02": "../images/prod-blush-liquide.jpg",
+                  "Bois de Rose 03": "../images/prod-blush-liquide.jpg"
+            },
+            "colors": [
+                  {
+                        "nameFr": "Pétale Rose 01",
+                        "nameAr": "بتلة وردية 01",
+                        "hex": "#EC4899",
+                        "image": "../images/prod-blush-liquide.jpg"
+                  },
+                  {
+                        "nameFr": "Pêche Lumière 02",
+                        "nameAr": "خوخي مشرق 02",
+                        "hex": "#F4978E",
+                        "image": "../images/prod-blush-liquide.jpg"
+                  },
+                  {
+                        "nameFr": "Bois de Rose 03",
+                        "nameAr": "خشب الورد 03",
+                        "hex": "#B56576",
+                        "image": "../images/prod-blush-liquide.jpg"
+                  }
+            ],
+            "stockByColorAndSize": {
+                  "Pétale Rose 01": {
+                        "Standard": 15
+                  },
+                  "Pêche Lumière 02": {
+                        "Standard": 12
+                  },
+                  "Bois de Rose 03": {
+                        "Standard": 14
+                  }
+            },
+            "variants": {
+                  "Pétale Rose 01|Standard": 15,
+                  "Pêche Lumière 02|Standard": 12,
+                  "Bois de Rose 03|Standard": 14
+            },
+            "descFr": "Blush liquide aérien à texture soyeuse qui fusionne avec la peau pour un effet bonne mine lumineux longue tenue.",
+            "descAr": "بلاشر سائل خفيف بملمس حريري يندمج مع البشرة لإشراقة طبيعية تدوم طويلاً.",
+            "detailsFr": "• Texture sérum ultra-légère modulable\n• Tenue 16h sans migrer\n• Flacon 15 ml avec embout mousse",
+            "detailsAr": "• قوام سيروم خفيف قابل للتدرج\n• ثبات يدوم 16 ساعة\n• عبوة 15 مل مع أداة تطبيق ناعمة"
+      },
+      {
+            "id": "veloura-mascara-intense",
+            "titleFr": "Mascara Volume & Courbe Intense",
+            "titleAr": "ماسكارا تكثيف وتقويس مكثف",
+            "category": "Yeux",
+            "subCategory": "REGARD & YEUX",
+            "gender": "Women",
+            "productType": "makeup",
+            "variantType": "shades_only",
+            "tag": "Tendance",
+            "costPrice": 950,
+            "price": 1950,
+            "oldPrice": null,
+            "sizes": [
+                  "Standard"
+            ],
+            "images": [
+                  "../images/prod-mascara.jpg"
+            ],
+            "colorImages": {
+                  "Noir Carbone 01": "../images/prod-mascara.jpg",
+                  "Brun Profond 02": "../images/prod-mascara.jpg"
+            },
+            "colors": [
+                  {
+                        "nameFr": "Noir Carbone 01",
+                        "nameAr": "أسود فاحم 01",
+                        "hex": "#111111",
+                        "image": "../images/prod-mascara.jpg"
+                  },
+                  {
+                        "nameFr": "Brun Profond 02",
+                        "nameAr": "بني داكن 02",
+                        "hex": "#4A3228",
+                        "image": "../images/prod-mascara.jpg"
+                  }
+            ],
+            "stockByColorAndSize": {
+                  "Noir Carbone 01": {
+                        "Standard": 20
+                  },
+                  "Brun Profond 02": {
+                        "Standard": 12
+                  }
+            },
+            "variants": {
+                  "Noir Carbone 01|Standard": 20,
+                  "Brun Profond 02|Standard": 12
+            },
+            "descFr": "Mascara volume spectaculaire et courbe déployée sans paquets grâce à sa brosse sablier haute précision.",
+            "descAr": "ماسكارا تمنح الرموش حجماً مذهلاً وتقويساً أنيقاً دون تكتل بفضل الفرشاة الدقيقة.",
+            "detailsFr": "• Pigments noir intense ou brun profond\n• Enrichi en huile de ricin fortifiante\n• Résistant à l'humidité",
+            "detailsAr": "• أصباغ سوداء أو بنية غنية\n• غنية بزيت الخروع المقوي للرموش\n• مقاومة للرطوبة"
+      },
+      {
+            "id": "veloura-correcteur-lumiere",
+            "titleFr": "Correcteur Haute Couvrance Lumière",
+            "titleAr": "كونسيلر تغطية عالية وإشراقة",
+            "category": "Teint",
+            "subCategory": "TEINT & ÉCLAT",
+            "gender": "Women",
+            "productType": "makeup",
+            "variantType": "shades_and_ml",
+            "tag": "Nouveau",
+            "costPrice": 1050,
+            "price": 2100,
+            "oldPrice": null,
+            "sizes": [
+                  "10 ml",
+                  "15 ml"
+            ],
+            "images": [
+                  "../images/prod-correcteur.jpg"
+            ],
+            "colorImages": {
+                  "Ivory 01": "../images/prod-correcteur.jpg",
+                  "Beige Sable 02": "../images/prod-correcteur.jpg",
+                  "Warm Honey 03": "../images/prod-correcteur.jpg"
+            },
+            "colors": [
+                  {
+                        "nameFr": "Ivory 01",
+                        "nameAr": "عاجي 01",
+                        "hex": "#F5DFD0",
+                        "image": "../images/prod-correcteur.jpg"
+                  },
+                  {
+                        "nameFr": "Beige Sable 02",
+                        "nameAr": "بيج رملي 02",
+                        "hex": "#E5C1A1",
+                        "image": "../images/prod-correcteur.jpg"
+                  },
+                  {
+                        "nameFr": "Warm Honey 03",
+                        "nameAr": "عسلي دافئ 03",
+                        "hex": "#D1A07A",
+                        "image": "../images/prod-correcteur.jpg"
+                  }
+            ],
+            "stockByColorAndSize": {
+                  "Ivory 01": {
+                        "10 ml": 14,
+                        "15 ml": 8
+                  },
+                  "Beige Sable 02": {
+                        "10 ml": 18,
+                        "15 ml": 10
+                  },
+                  "Warm Honey 03": {
+                        "10 ml": 12,
+                        "15 ml": 7
+                  }
+            },
+            "variants": {
+                  "Ivory 01|10 ml": 14,
+                  "Ivory 01|15 ml": 8,
+                  "Beige Sable 02|10 ml": 18,
+                  "Beige Sable 02|15 ml": 10,
+                  "Warm Honey 03|10 ml": 12,
+                  "Warm Honey 03|15 ml": 7
+            },
+            "descFr": "Anti-cernes crémeux haute couvrance qui illumine le regard sans filer dans les ridules.",
+            "descAr": "خافي عيوب كريمي عالي التغطية يضيء منطقة العين دون أن يتجمع في الخطوط الدقيقة.",
+            "detailsFr": "• Formule lissante sans effet matière\n• Tenue 24h anti-cernes & imperfections\n• Flacon 10 ml / 15 ml",
+            "detailsAr": "• تركيبة ناعمة لا تتكتل\n• ثبات 24 ساعة للهالات والعيوب\n• عبوة 10 مل / 15 مل"
+      },
+      {
+            "id": "veloura-huile-levres",
+            "titleFr": "Huile à Lèvres Brillance Miroir",
+            "titleAr": "زيت شفاه بلمعان مرآتي",
+            "category": "Lèvres",
+            "subCategory": "LÈVRES VELOURS",
+            "gender": "Women",
+            "productType": "makeup",
+            "variantType": "shades_only",
+            "tag": "Nouveau",
+            "costPrice": 850,
+            "price": 1800,
+            "oldPrice": null,
+            "sizes": [
+                  "Standard"
+            ],
+            "images": [
+                  "../images/prod-huile-levres.jpg"
+            ],
+            "colorImages": {
+                  "Rose Cristal 01": "../images/prod-huile-levres.jpg",
+                  "Framboise 02": "../images/prod-rouge-mat.jpg",
+                  "Miel Doré 03": "../images/prod-huile-levres.jpg"
+            },
+            "colors": [
+                  {
+                        "nameFr": "Rose Cristal 01",
+                        "nameAr": "وردي كريستال 01",
+                        "hex": "#F472B6",
+                        "image": "../images/prod-huile-levres.jpg"
+                  },
+                  {
+                        "nameFr": "Framboise 02",
+                        "nameAr": "توت وردي 02",
+                        "hex": "#E11D74",
+                        "image": "../images/prod-rouge-mat.jpg"
+                  },
+                  {
+                        "nameFr": "Miel Doré 03",
+                        "nameAr": "عسل ذهبي 03",
+                        "hex": "#E9B872",
+                        "image": "../images/prod-huile-levres.jpg"
+                  }
+            ],
+            "stockByColorAndSize": {
+                  "Rose Cristal 01": {
+                        "Standard": 16
+                  },
+                  "Framboise 02": {
+                        "Standard": 18
+                  },
+                  "Miel Doré 03": {
+                        "Standard": 12
+                  }
+            },
+            "variants": {
+                  "Rose Cristal 01|Standard": 16,
+                  "Framboise 02|Standard": 18,
+                  "Miel Doré 03|Standard": 12
+            },
+            "descFr": "Soin huile à lèvres nourrissant au fini gloss miroir non collant, infusé aux huiles de jojoba et framboise.",
+            "descAr": "زيت مرطب للشفاه بلمعان مرآتي غير لزج، غني بزيوت الجوجوبا والتوت.",
+            "detailsFr": "• Hydratation intense et effet repulpant\n• Texture non collante parfumée\n• Flacon 8 ml",
+            "detailsAr": "• ترطيب عميق ومظهر ممتلئ\n• قوام غير لزج برائحة لطيفة\n• عبوة 8 مل"
+      },
+      {
+            "id": "veloura-coffret-pinceaux",
+            "titleFr": "Coffret 8 Pinceaux Professionnels Rose Gold",
+            "titleAr": "طقم 8 فرش مكياج احترافية روز غولد",
+            "category": "Coffrets",
+            "subCategory": "COFFRETS & OUTILS",
+            "gender": "Women",
+            "productType": "makeup",
+            "variantType": "simple",
+            "tag": "Tendance",
+            "costPrice": 2000,
+            "price": 3900,
+            "oldPrice": 4600,
+            "sizes": [
+                  "Standard"
+            ],
+            "images": [
+                  "../images/prod-coffret-pinceaux.jpg"
+            ],
+            "colorImages": {},
+            "colors": [],
+            "stockByColorAndSize": {
+                  "Standard": {
+                        "Standard": 22
+                  }
+            },
+            "variants": {
+                  "Standard|Standard": 22
+            },
+            "descFr": "Set complet de 8 pinceaux professionnels en fibres synthétiques ultra-douces avec pochette velours de voyage.",
+            "descAr": "مجموعة متكاملة من 8 فرش مكياج احترافية بألياف صناعية فائقة النعومة مع حقيبة مخملية.",
+            "detailsFr": "• 8 pinceaux teint, blush, yeux et lèvres\n• Poils vegan haute densité sans perte\n• Trousse velours incluse",
+            "detailsAr": "• 8 فرش للوجه، البلاشر، العيون والشفاه\n• شعيرات ناعمة عالية الكثافة\n• حقيبة مخملية مشمولة"
+      },
+      {
+            "id": "veloura-fixateur",
+            "titleFr": "Brume Fixatrice Matifiante Rose",
+            "titleAr": "بخاخ مثبت للمكياج بماء الورد",
+            "category": "Coffrets",
+            "subCategory": "COFFRETS & OUTILS",
+            "gender": "Women",
+            "productType": "makeup",
+            "variantType": "ml_only",
+            "tag": "Nouveau",
+            "costPrice": 1150,
+            "price": 2300,
+            "oldPrice": null,
+            "sizes": [
+                  "50 ml",
+                  "100 ml"
+            ],
+            "images": [
+                  "../images/prod-fixateur.jpg"
+            ],
+            "colorImages": {},
+            "colors": [],
+            "stockByColorAndSize": {
+                  "Standard": {
+                        "50 ml": 14,
+                        "100 ml": 18
+                  }
+            },
+            "variants": {
+                  "Standard|50 ml": 14,
+                  "Standard|100 ml": 18
+            },
+            "descFr": "Brume fixatrice ultra-fine infusée à l'eau de rose pour fixer le maquillage 16h sans brillance.",
+            "descAr": "رذاذ مثبت فائق النعومة بخلاصة ماء الورد لتثبيت المكياج 16 ساعة دون لمعان.",
+            "detailsFr": "• Tenue 16h sans transfert\n• Eau de rose apaisante & sans alcool\n• Vaporisateur brume fine 50 ml / 100 ml",
+            "detailsAr": "• ثبات 16 ساعة دون تلطخ\n• ماء ورد مهدئ وخالٍ من الكحول\n• عبوة 50 مل / 100 مل"
+      },
+      {
+            "id": "veloura-poudre",
+            "titleFr": "Duo Poudre Lumière & Soleil",
+            "titleAr": "ثنائي بودرة الإضاءة والبرونزر",
+            "category": "Teint",
+            "subCategory": "TEINT & ÉCLAT",
+            "gender": "Women",
+            "productType": "makeup",
+            "variantType": "shades_only",
+            "tag": "Tendance",
+            "costPrice": 1450,
+            "price": 2800,
+            "oldPrice": null,
+            "sizes": [
+                  "Standard"
+            ],
+            "images": [
+                  "../images/prod-duo-poudre.jpg"
+            ],
+            "colorImages": {
+                  "Translucide 01": "../images/prod-duo-poudre.jpg",
+                  "Banane Douce 02": "../images/prod-duo-poudre.jpg"
+            },
+            "colors": [
+                  {
+                        "nameFr": "Translucide 01",
+                        "nameAr": "شفافة 01",
+                        "hex": "#FAF3EB",
+                        "image": "../images/prod-duo-poudre.jpg"
+                  },
+                  {
+                        "nameFr": "Banane Douce 02",
+                        "nameAr": "بنانا ناعمة 02",
+                        "hex": "#F2DFB6",
+                        "image": "../images/prod-duo-poudre.jpg"
+                  }
+            ],
+            "stockByColorAndSize": {
+                  "Translucide 01": {
+                        "Standard": 14
+                  },
+                  "Banane Douce 02": {
+                        "Standard": 12
+                  }
+            },
+            "variants": {
+                  "Translucide 01|Standard": 14,
+                  "Banane Douce 02|Standard": 12
+            },
+            "descFr": "Poudre libre soyeuse floutante livrée avec sa houppette velours pour matifier le teint sans effet plâtre.",
+            "descAr": "بودرة ناعمة تمنح البشرة مظهراً مخملياً وتثبت المكياج مع إسفنجة مخملية.",
+            "detailsFr": "• Grain micronisé effet flouteur\n• Houppette velours incluse\n• Boîtier 18 g avec miroir",
+            "detailsAr": "• حبيبات دقيقة لإخفاء المسام\n• إسفنجة مخملية مرفقة\n• عبوة 18 غ"
+      }
+];
+
+    const DEFAULT_ORDERS = [
+      {
+        id: "NS-3018",
+        firstName: "Amine",
+        lastName: "Belaid",
+        phone: "0661 42 19 88",
+        wilayaCode: "25",
+        baladiya: "El Khroub",
+        deliveryType: "desk",
+        items: [
+          {
+            productId: "ns-hoodie-02",
+            titleFr: "Hoodie Ultrafleece Studio Charcoal",
+            titleAr: "هودي ألترافليس ستوديو فحمي",
+            colorName: "Charcoal",
+            size: "L",
+            qty: 1,
+            price: 4800,
+            costPrice: 2400
+          }
+        ],
+        deliveryFee: 450,
+        totalPrice: 5250,
+        status: "Pending Confirmation",
+        buyerReceived: false,
+        called: false,
+        createdAt: "2026-12-05 14:15"
+      },
+      {
+        id: "NS-3014",
+        firstName: "Karim",
+        lastName: "Mansouri",
+        phone: "0550 88 14 29",
+        wilayaCode: "16",
+        baladiya: "Hydra",
+        deliveryType: "home",
+        items: [
+          {
+            productId: "ns-tshirt-01",
+            titleFr: "T-Shirt Heavyweight Boxy Fit",
+            titleAr: "تيشيرت قطن ثقيل بقصة عصرية واسعة",
+            colorName: "Jet Black",
+            size: "L",
+            qty: 1,
+            price: 2900,
+            costPrice: 1400
+          }
+        ],
+        deliveryFee: 600,
+        totalPrice: 3500,
+        status: "Confirmed / Shipping",
+        buyerReceived: false,
+        called: true,
+        createdAt: "2026-12-05 11:30"
+      },
+      {
+        id: "NS-3009",
+        firstName: "Yasmine",
+        lastName: "Haddad",
+        phone: "0770 31 55 02",
+        wilayaCode: "31",
+        baladiya: "Bir El Djir",
+        deliveryType: "home",
+        items: [
+          {
+            productId: "ns-trousers-03",
+            titleFr: "Pantalon Tailored Wide-Leg Pleated",
+            titleAr: "بنطال واسع بطيات كلاسيكية",
+            colorName: "Obsidian Black",
+            size: "M",
+            qty: 1,
+            price: 4300,
+            costPrice: 2100
+          }
+        ],
+        deliveryFee: 700,
+        totalPrice: 5000,
+        status: "Delivered",
+        buyerReceived: true,
+        called: true,
+        createdAt: "2026-12-03 16:10"
+      },
+      {
+        id: "NS-3004",
+        firstName: "Amine",
+        lastName: "Belaid",
+        phone: "0661 42 19 88",
+        wilayaCode: "25",
+        baladiya: "El Khroub",
+        deliveryType: "home",
+        items: [
+          {
+            productId: "ns-tshirt-01",
+            titleFr: "T-Shirt Heavyweight Boxy Fit",
+            titleAr: "تيشيرت قطن ثقيل بقصة عصرية واسعة",
+            colorName: "Jet Black",
+            size: "M",
+            qty: 1,
+            price: 2900,
+            costPrice: 1400
+          }
+        ],
+        deliveryFee: 650,
+        totalPrice: 3550,
+        status: "Returned",
+        buyerReceived: false,
+        called: true,
+        createdAt: "2026-11-29 10:05"
+      }
+    ];
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function readStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : structuredClone(fallback);
+      } catch (e) {
+        return structuredClone(fallback);
+      }
+    }
+
+    function writeStorage(key, data) {
+      try {
+        localStorage.setItem(key, JSON.stringify(data));
+      } catch (e) {
+        console.warn("LocalStorage error:", e);
+      }
+      const fbNode = KEY_TO_FIREBASE_NODE[key];
+      const rtdb = fbNode ? getFirebaseDb() : null;
+      if (rtdb) {
+        rtdb.ref(fbNode).set(data).catch((err) => console.warn("Firebase offline write:", err));
+      }
+    }
+
+    // Seed shared localStorage keys ONLY if they do not exist yet, and merge new multi-color defaults
+    function inferVariantType(prod) {
+      if (prod && ["shades_only", "ml_only", "shades_and_ml", "simple"].includes(prod.variantType)) {
+        return prod.variantType;
+      }
+      const hasColors = Array.isArray(prod && prod.colors) && prod.colors.length > 0;
+      const mlSizes = Array.isArray(prod && prod.sizes) ? prod.sizes.filter((s) => /ml|g$/i.test(String(s || "").trim())) : [];
+      if (hasColors && mlSizes.length > 1) return "shades_and_ml";
+      if (hasColors) return "shades_only";
+      if (mlSizes.length > 0) return "ml_only";
+      return "simple";
+    }
+
+    function inferVariantType(prod) {
+      if (prod && ["shades_only", "ml_only", "shades_and_ml", "simple"].includes(prod.variantType)) {
+        return prod.variantType;
+      }
+      const hasColors = Array.isArray(prod && prod.colors) && prod.colors.length > 0;
+      const mlSizes = Array.isArray(prod && prod.sizes) ? prod.sizes.filter((s) => /ml|g$/i.test(String(s || "").trim())) : [];
+      if (hasColors && mlSizes.length > 1) return "shades_and_ml";
+      if (hasColors) return "shades_only";
+      if (mlSizes.length > 0) return "ml_only";
+      return "simple";
+    }
+
+    function normalizeAdminProduct(prod) {
+      const defMatch = DEFAULT_PRODUCTS.find((d) => d.id === prod.id) || DEFAULT_PRODUCTS[0];
+      const defImg = (defMatch && defMatch.images && defMatch.images[0]) || "../images/prod-rouge-mat.jpg";
+      if (!Array.isArray(prod.images) || prod.images.length === 0) {
+        prod.images = [...defMatch.images];
+      } else {
+        prod.images = prod.images.map((u, i) => resolveRealJpgPath(u, (defMatch.images && defMatch.images[i]) || defImg));
+      }
+      if (!prod.colorImages || typeof prod.colorImages !== "object") prod.colorImages = {};
+      if (!prod.stockByColorAndSize || typeof prod.stockByColorAndSize !== "object") prod.stockByColorAndSize = {};
+      if (!prod.variants || typeof prod.variants !== "object") prod.variants = {};
+
+      const vType = inferVariantType(prod);
+      prod.variantType = vType;
+
+      if (vType === "simple") {
+        prod.colors = [];
+        prod.sizes = ["Standard"];
+        const legacySum = Object.values(prod.variants).reduce((s, v) => s + Number(v || 0), 0);
+        const qty = Number((prod.stockByColorAndSize.Standard && prod.stockByColorAndSize.Standard.Standard) ?? (legacySum || 15));
+        prod.stockByColorAndSize = { Standard: { Standard: qty } };
+        prod.variants = { "Standard|Standard": qty };
+      } else if (vType === "ml_only") {
+        prod.colors = [];
+        const mlList = (Array.isArray(prod.sizes) ? prod.sizes : []).filter((s) => s && s !== "Standard");
+        prod.sizes = mlList.length ? mlList : ["30 ml"];
+        const stdMap = prod.stockByColorAndSize.Standard || {};
+        const nextStd = {};
+        const nextVar = {};
+        prod.sizes.forEach((ml) => {
+          const q = Number(stdMap[ml] ?? prod.variants[`Standard|${ml}`] ?? 12);
+          nextStd[ml] = q;
+          nextVar[`Standard|${ml}`] = q;
+        });
+        prod.stockByColorAndSize = { Standard: nextStd };
+        prod.variants = nextVar;
+      } else if (vType === "shades_and_ml") {
+        const mlList = (Array.isArray(prod.sizes) ? prod.sizes : []).filter((s) => s && s !== "Standard");
+        prod.sizes = mlList.length ? mlList : ["30 ml"];
+        const nextByColor = {};
+        const nextVar = {};
+        (prod.colors || []).forEach((c, idx) => {
+          const defColorImg = (defMatch && defMatch.colorImages && defMatch.colorImages[c.nameFr]) || (defMatch && defMatch.images && (defMatch.images[idx] || defMatch.images[0])) || defImg;
+          prod.colorImages[c.nameFr] = resolveRealJpgPath(prod.colorImages[c.nameFr] || c.image || prod.images[idx] || prod.images[0], defColorImg);
+          c.image = prod.colorImages[c.nameFr];
+          const oldMap = prod.stockByColorAndSize[c.nameFr] || {};
+          nextByColor[c.nameFr] = {};
+          prod.sizes.forEach((ml) => {
+            const q = Number(oldMap[ml] ?? prod.variants[`${c.nameFr}|${ml}`] ?? 10);
+            nextByColor[c.nameFr][ml] = q;
+            nextVar[`${c.nameFr}|${ml}`] = q;
+          });
+        });
+        prod.stockByColorAndSize = nextByColor;
+        prod.variants = nextVar;
+      } else {
+        // shades_only
+        prod.sizes = ["Standard"];
+        const nextByColor = {};
+        const nextVar = {};
+        (prod.colors || []).forEach((c, idx) => {
+          const defColorImg = (defMatch && defMatch.colorImages && defMatch.colorImages[c.nameFr]) || (defMatch && defMatch.images && (defMatch.images[idx] || defMatch.images[0])) || defImg;
+          prod.colorImages[c.nameFr] = resolveRealJpgPath(prod.colorImages[c.nameFr] || c.image || prod.images[idx] || prod.images[0], defColorImg);
+          c.image = prod.colorImages[c.nameFr];
+          const oldMap = prod.stockByColorAndSize[c.nameFr] || {};
+          // Convert any legacy S/M/L/XL into a single direct shade stock
+          const legacyShadeSum = ["S", "M", "L", "XL"].reduce((s, k) => s + Number(oldMap[k] || 0), 0);
+          const directQ = oldMap.Standard !== undefined ? Number(oldMap.Standard || 0) : (legacyShadeSum > 0 ? legacyShadeSum : Number(prod.variants[`${c.nameFr}|Standard`] ?? 15));
+          nextByColor[c.nameFr] = { Standard: directQ };
+          nextVar[`${c.nameFr}|Standard`] = directQ;
+        });
+        prod.stockByColorAndSize = nextByColor;
+        prod.variants = nextVar;
+      }
+      return prod;
+    }
+
+    (function bootstrapAdminProducts() {
+      const existing = readStorage(KEYS.PRODUCTS, null);
+      const needsRefresh =
+        !existing ||
+        !Array.isArray(existing) ||
+        existing.length === 0 ||
+        existing.some((p) => !p.variantType || p.id === "oversized-tee" || p.id === "veloura-robe-satinee" || String(p.id || "").startsWith("ns-men-"));
+      if (needsRefresh) {
+        writeStorage(KEYS.PRODUCTS, DEFAULT_PRODUCTS.map(normalizeAdminProduct));
+      }
+      if (!localStorage.getItem(KEYS.ORDERS)) writeStorage(KEYS.ORDERS, DEFAULT_ORDERS);
+      if (!localStorage.getItem(KEYS.SETTINGS)) writeStorage(KEYS.SETTINGS, DEFAULT_SETTINGS);
+    })();
+
+    const adminState = {
+      lang: "fr",
+      unlocked: false,
+      pinInput: "",
+      activeTab: "hub", // 'hub' | 'commandeListe' | 'buyInventory' | 'productInventory' | 'outOfStock' | 'promoCodes' | 'settings'
+      products: readStorage(KEYS.PRODUCTS, DEFAULT_PRODUCTS),
+      orders: readStorage(KEYS.ORDERS, DEFAULT_ORDERS),
+      settings: readStorage(KEYS.SETTINGS, DEFAULT_SETTINGS),
+      promoCodes: readStorage(KEYS.PROMO_CODES, {
+        CODE10: { code: "CODE10", discountType: "percent", discountValue: 10, minOrder: 0, active: true, usedCount: 0 }
+      }),
+      buyRecords: readStorage(KEYS.BUY_RECORDS, []),
+      buyDateFilter: "",
+      editingBuyId: null,
+      historyStack: [],
+      selectedBuyIds: [],
+      showHiddenHistory: false
+    };
+
+    function getOrderStage(ord) {
+      if (!ord) return "pending";
+      const s = String(ord.status || "").toLowerCase();
+      if (ord.buyerReceived || s === "delivered" || s === "livrée") return "delivered";
+      if (s === "returned" || s === "rejected" || s === "annulée" || s === "cancelled") return "returned";
+      if (s === "confirmed / shipping" || s === "confirmed" || s === "confirmée" || s === "expédiée" || s === "shipped") return "confirmed";
+      return "pending";
+    }
+
+    function pushUndoSnapshot(label) {
+      adminState.historyStack.push({
+        label: label || "Action",
+        products: JSON.parse(JSON.stringify(adminState.products)),
+        orders: JSON.parse(JSON.stringify(adminState.orders))
+      });
+      if (adminState.historyStack.length > 30) {
+        adminState.historyStack.shift();
+      }
+    }
+
+    function performUndo() {
+      if (adminState.historyStack.length === 0) return;
+      const snap = adminState.historyStack.pop();
+      adminState.products = snap.products;
+      adminState.orders = snap.orders;
+      writeStorage(KEYS.PRODUCTS, adminState.products);
+      writeStorage(KEYS.ORDERS, adminState.orders);
+      syncAdminShell();
+      renderAdminViewport();
+      showToast(
+        adminState.lang === "ar"
+          ? `تم التراجع عن: ${snap.label}`
+          : `Annulé : ${snap.label}`,
+        false,
+        false
+      );
+    }
+
+    // Real-time cross-tab synchronization when App 1 creates an order or buyer clicks "Received"
+    window.addEventListener("storage", (e) => {
+      if (e.key === KEYS.PRODUCTS) {
+        adminState.products = readStorage(KEYS.PRODUCTS, DEFAULT_PRODUCTS);
+      }
+      if (e.key === KEYS.ORDERS) {
+        adminState.orders = readStorage(KEYS.ORDERS, DEFAULT_ORDERS);
+        showToast(adminState.lang === "ar" ? "تحديث مباشر من المتجر!" : "Synchronisation en direct avec App 1 !");
+      }
+      if (e.key === KEYS.SETTINGS) {
+        adminState.settings = readStorage(KEYS.SETTINGS, DEFAULT_SETTINGS);
+      }
+      syncAdminShell();
+      renderAdminViewport();
+    });
+
+    // Real-time Firebase Realtime Database sync (products/, orders/, settings/)
+    (function initFirebaseRealtimeSync() {
+      const rtdb = getFirebaseDb();
+      if (!rtdb) return;
+
+      rtdb.ref("stores/veloura/products").on("value", (snap) => {
+        const val = snap.val();
+        if (Array.isArray(val) && val.length > 0) {
+          const hadBroken = val.some((p) =>
+            (p.images || []).some((u) => /\.svg/i.test(String(u)) || String(u).includes("image_generation_content") || String(u).includes("unsplash.com")) ||
+            Object.values(p.colorImages || {}).some((u) => /\.svg/i.test(String(u)))
+          );
+          adminState.products = val.map(normalizeAdminProduct);
+          try { localStorage.setItem(KEYS.PRODUCTS, JSON.stringify(adminState.products)); } catch {}
+          if (hadBroken) {
+            rtdb.ref("stores/veloura/products").set(adminState.products).catch(() => {});
+          }
+          syncAdminShell();
+          renderAdminViewport();
+        } else if (val === null) {
+          rtdb.ref("stores/veloura/products").set(adminState.products);
+        }
+      });
+
+      rtdb.ref("stores/veloura/orders").on("value", (snap) => {
+        const val = snap.val();
+        if (val && typeof val === "object") {
+          const list = [];
+          Object.entries(val).forEach(([k, ord]) => {
+            if (ord && typeof ord === "object") {
+              list.push({ ...ord, firebaseKey: k, id: ord.id || k });
+            }
+          });
+          adminState.orders = list;
+          try { localStorage.setItem(KEYS.ORDERS, JSON.stringify(adminState.orders)); } catch {}
+          syncAdminShell();
+          renderAdminViewport();
+        } else if (val === null) {
+          adminState.orders = [];
+          try { localStorage.setItem(KEYS.ORDERS, JSON.stringify([])); } catch {}
+          syncAdminShell();
+          renderAdminViewport();
+        }
+      });
+
+      rtdb.ref("stores/veloura/settings").on("value", (snap) => {
+        const val = snap.val();
+        if (val && typeof val === "object") {
+          adminState.settings = val;
+          try { localStorage.setItem(KEYS.SETTINGS, JSON.stringify(adminState.settings)); } catch {}
+          syncAdminShell();
+          renderAdminViewport();
+        } else if (val === null) {
+          rtdb.ref("stores/veloura/settings").set(adminState.settings);
+        }
+      });
+
+      rtdb.ref("stores/veloura/promo_codes").on("value", (snap) => {
+        const val = snap.val();
+        if (val && typeof val === "object") {
+          adminState.promoCodes = val;
+          try { localStorage.setItem(KEYS.PROMO_CODES, JSON.stringify(adminState.promoCodes)); } catch {}
+          syncAdminShell();
+          if (adminState.activeTab === "promoCodes") renderAdminViewport();
+        } else if (val === null) {
+          rtdb.ref("stores/veloura/promo_codes").set(adminState.promoCodes);
+        }
+      });
+
+      rtdb.ref("stores/veloura/buy_records").on("value", (snap) => {
+        const val = snap.val();
+        if (Array.isArray(val)) {
+          adminState.buyRecords = val;
+          try { localStorage.setItem(KEYS.BUY_RECORDS, JSON.stringify(adminState.buyRecords)); } catch {}
+          if (adminState.activeTab === "buyInventory") renderAdminViewport();
+        } else if (val && typeof val === "object") {
+          adminState.buyRecords = Object.values(val);
+          try { localStorage.setItem(KEYS.BUY_RECORDS, JSON.stringify(adminState.buyRecords)); } catch {}
+          if (adminState.activeTab === "buyInventory") renderAdminViewport();
+        }
+      });
+    })();
+
+    /*************************************************************************
+     * 2. BILINGUAL DICTIONARY (FR / AR)
+     *************************************************************************/
+    const I18N = {
+      fr: {
+        syncStatus: "APP 2 • SYNCHRONISATION EN DIRECT AVEC STOREFRONT",
+        lockBtn: "Verrouiller",
+        lockTitle: "ACCÈS ÉDITEUR PRIVÉ",
+        lockSub: "Entrez votre code PIN propriétaire à 6 chiffres",
+        lockHint: "PIN par défaut : 123456",
+        tabHub: "Admin Hub",
+        tabCommandes: "Commande Liste",
+        tabBuyInv: "Buy Inventory",
+        tabProdInv: "Product Inventory",
+        tabOutOfStock: "Out of Stock",
+        tabPromoCodes: "Promo Codes",
+        tabSettings: "Settings",
+        kpiNetProfit: "Bénéfice Net",
+        kpiGrossRev: "Chiffre d'Affaires",
+        kpiReturnRate: "Taux de Retour",
+        kpiPending: "Appels en attente",
+        kpiConfirmed: "En Livraison / Livrés",
+        kpiOutOfStock: "Ruptures de stock",
+        exportCsvBtn: "EXPORT CONFIRMED ORDERS (CSV)",
+        callBuyerBtn: "Call Buyer",
+        confirmOrderBtn: "Confirm Buyer Order",
+        copySlipBtn: "Copy Slip",
+        cancelOrderBtn: "Cancel",
+        blacklistWarning: "⚠️ PREVIOUS REJECTED ORDER / BLACKLIST WARNING",
+        receivedByBuyerLabel: "Received by the Buyer",
+        markReceivedBtn: "Received",
+        markRejectedBtn: "Rejected",
+        addNewProdBtn: "+ Add New Product",
+        editProdBtn: "Edit Product",
+        addPiecesBtn: "+ Add Pieces",
+        saveSettingsBtn: "Enregistrer les Paramètres"
+      },
+      ar: {
+        syncStatus: "تطبيق 2 • مزامنة مباشرة مع المتجر",
+        lockBtn: "قفل",
+        lockTitle: "دخول المحرر الخاص",
+        lockSub: "أدخل رمز PIN المكون من 6 أرقام",
+        lockHint: "الرمز الافتراضي : 123456",
+        tabHub: "لوحة القيادة",
+        tabCommandes: "قائمة الطلبيات",
+        tabBuyInv: "مخزون التوصيل",
+        tabProdInv: "مخزون المنتجات",
+        tabOutOfStock: "نفذ من المخزون",
+        tabPromoCodes: "أكواد الخصم",
+        tabSettings: "الإعدادات",
+        kpiNetProfit: "صافي الربح",
+        kpiGrossRev: "إجمالي المبيعات",
+        kpiReturnRate: "نسبة المرتجعات",
+        kpiPending: "طلبيات بانتظار الاتصال",
+        kpiConfirmed: "قيد التوصيل / مسلمة",
+        kpiOutOfStock: "منتجات نفذت",
+        exportCsvBtn: "تصدير CSV لشركة التوصيل",
+        callBuyerBtn: "اتصال بالزبون",
+        confirmOrderBtn: "تأكيد طلبية الزبون",
+        copySlipBtn: "نسخ الوصل",
+        cancelOrderBtn: "إلغاء",
+        blacklistWarning: "⚠️ تحذير القائمة السوداء: زبون لديه طلبية مرفوضة سابقاً",
+        receivedByBuyerLabel: "تم الاستلام من طرف المشتري",
+        markReceivedBtn: "تم الاستلام",
+        markRejectedBtn: "مرفوض",
+        addNewProdBtn: "+ إضافة منتج جديد",
+        editProdBtn: "تعديل المنتج",
+        addPiecesBtn: "+ إضافة قطع",
+        saveSettingsBtn: "حفظ الإعدادات"
+      }
+    };
+
+    function t(key) {
+      return (I18N[adminState.lang] && I18N[adminState.lang][key]) || I18N.fr[key] || key;
+    }
+
+    function formatDA(num) {
+      return `DA ${Number(num || 0).toLocaleString("en-US")}`;
+    }
+
+    function normalizePhone(ph) {
+      return String(ph || "").replace(/\D/g, "");
+    }
+
+    function getProductTotalStock(prod) {
+      return Object.values(prod.variants || {}).reduce((s, n) => s + Number(n || 0), 0);
+    }
+
+    function getVariantStock(prod, colorNameFr, size) {
+      return Number((prod.variants && prod.variants[`${colorNameFr}|${size}`]) || 0);
+    }
+
+    function getRejectedCountForPhone(phone) {
+      const target = normalizePhone(phone);
+      if (!target) return 0;
+      return adminState.orders.filter(
+        (o) => normalizePhone(o.phone) === target && o.status === "Returned"
+      ).length;
+    }
+
+    function showToast(msg, isError = false, withUndo = false) {
+      const area = document.getElementById("toast-area");
+      const el = document.createElement("div");
+      el.className = `toast-item pointer-events-auto px-4 py-3 text-xs font-medium tracking-wide shadow-lg border animate-view flex items-center justify-between gap-2 ${
+        isError ? "bg-[#B91C1C] text-white border-[#B91C1C]" : "bg-[#E11D74] hover:bg-[#BE185D] text-white border-[#111111]"
+      }`;
+      const undoBtnHtml =
+        withUndo && adminState.historyStack.length > 0
+          ? `<button type="button" onclick="performUndo(); this.closest('.toast-item').remove();" class="px-2 py-0.5 bg-white text-[#111111] text-[10px] font-bold uppercase tracking-wider hover:opacity-85 shrink-0">↩ Undo</button>`
+          : "";
+      el.innerHTML = `<span class="flex-1">${msg}</span>${undoBtnHtml}<button type="button" onclick="this.closest('.toast-item').remove()" class="opacity-75 hover:opacity-100 shrink-0">✕</button>`;
+      area.appendChild(el);
+      setTimeout(() => el.remove(), withUndo ? 5500 : 3600);
+    }
+
+    function openModal(html) {
+      const overlay = document.getElementById("modal-overlay");
+      document.getElementById("modal-content").innerHTML = html;
+      overlay.classList.remove("hidden");
+      overlay.classList.add("flex");
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById("modal-overlay");
+      overlay.classList.add("hidden");
+      overlay.classList.remove("flex");
+    }
+
+    document.getElementById("modal-overlay").addEventListener("click", (e) => {
+      if (e.target.id === "modal-overlay") closeModal();
+    });
+
+    function toggleLanguage() {
+      adminState.lang = adminState.lang === "fr" ? "ar" : "fr";
+      document.documentElement.lang = adminState.lang;
+      document.documentElement.dir = adminState.lang === "ar" ? "rtl" : "ltr";
+      syncAdminShell();
+      renderAdminViewport();
+    }
+
+    /*************************************************************************
+     * 3. 6-DIGIT PIN AUTHENTICATION & KEYBOARD SUPPORT
+     *************************************************************************/
+    function enterPinDigit(digit) {
+      if (adminState.unlocked || adminState.pinInput.length >= 6) return;
+      adminState.pinInput += String(digit);
+      updatePinDotsUI();
+
+      if (adminState.pinInput.length === 6) {
+        const expectedPin = String(adminState.settings.adminPin || "123456");
+        if (adminState.pinInput === expectedPin) {
+          adminState.unlocked = true;
+          adminState.pinInput = "";
+          showToast(adminState.lang === "ar" ? "تم فتح لوحة الإدارة" : "Portail Éditeur déverrouillé");
+          syncAdminShell();
+          renderAdminViewport();
+        } else {
+          showToast(adminState.lang === "ar" ? "رمز PIN غير صحيح" : "Code PIN incorrect", true);
+          adminState.pinInput = "";
+          setTimeout(updatePinDotsUI, 220);
+        }
+      }
+    }
+
+    function backspacePin() {
+      if (adminState.unlocked) return;
+      adminState.pinInput = adminState.pinInput.slice(0, -1);
+      updatePinDotsUI();
+    }
+
+    function updatePinDotsUI() {
+      for (let i = 0; i < 6; i++) {
+        const dot = document.getElementById(`admin-pin-dot-${i}`);
+        if (dot) {
+          dot.className =
+            i < adminState.pinInput.length
+              ? "w-3.5 h-3.5 rounded-full bg-white border border-white transition"
+              : "w-3.5 h-3.5 rounded-full border border-white/70 transition";
+        }
+      }
+    }
+
+    function lockAdminApp() {
+      adminState.unlocked = false;
+      adminState.pinInput = "";
+      syncAdminShell();
+      renderAdminViewport();
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (!adminState.unlocked) {
+        if (/^[0-9]$/.test(e.key)) enterPinDigit(e.key);
+        else if (e.key === "Backspace") backspacePin();
+      }
+    });
+
+    function setActiveTab(tab) {
+      adminState.activeTab = tab;
+      syncAdminShell();
+      renderAdminViewport();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function syncAdminShell() {
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        el.textContent = t(el.getAttribute("data-i18n"));
+      });
+
+      document.getElementById("header-brand-title").textContent = "VELOURA ADMIN";
+
+      const lockBtn = document.getElementById("lock-header-btn");
+      const undoBtn = document.getElementById("undo-header-btn");
+      const undoBadge = document.getElementById("undo-count-badge");
+      const topNav = document.getElementById("admin-top-nav");
+
+      if (!adminState.unlocked) {
+        lockBtn.classList.add("hidden");
+        if (undoBtn) undoBtn.classList.add("hidden");
+        topNav.classList.add("hidden");
+        return;
+      }
+
+      lockBtn.classList.remove("hidden");
+      if (undoBtn) {
+        undoBtn.classList.remove("hidden");
+        undoBtn.disabled = adminState.historyStack.length === 0;
+      }
+      if (undoBadge) {
+        if (adminState.historyStack.length > 0) {
+          undoBadge.classList.remove("hidden");
+          undoBadge.textContent = String(adminState.historyStack.length);
+        } else {
+          undoBadge.classList.add("hidden");
+        }
+      }
+      topNav.classList.remove("hidden");
+
+      const pendingCount = adminState.orders.filter((o) => {
+        const st = getOrderStage(o);
+        return st === "pending" || st === "confirmed";
+      }).length;
+      const buyInvCount = adminState.orders.filter((o) => {
+        const st = getOrderStage(o);
+        return (st === "delivered" || st === "returned") && (adminState.showHiddenHistory || !o.hiddenInHistory);
+      }).length;
+      const outOfStockCount = adminState.products.filter((p) => getProductTotalStock(p) === 0).length;
+
+      const tabs = [
+        { id: "hub", label: t("tabHub"), badge: null },
+        { id: "commandeListe", label: t("tabCommandes"), badge: pendingCount },
+        { id: "buyInventory", label: t("tabBuyInv"), badge: buyInvCount },
+        { id: "productInventory", label: t("tabProdInv"), badge: adminState.products.length },
+        { id: "outOfStock", label: t("tabOutOfStock"), badge: outOfStockCount, alert: outOfStockCount > 0 },
+        { id: "promoCodes", label: t("tabPromoCodes"), badge: Object.keys(adminState.promoCodes || {}).length },
+        { id: "settings", label: t("tabSettings"), badge: null }
+      ];
+
+      document.getElementById("admin-tabs-container").innerHTML = tabs
+        .map((tb) => {
+          const isActive = adminState.activeTab === tb.id;
+          return `
+            <button
+              onclick="setActiveTab('${tb.id}')"
+              class="px-3.5 py-2 text-xs font-semibold uppercase tracking-wider whitespace-nowrap border transition flex items-center gap-2 ${
+                isActive
+                  ? "bg-[#E11D74] hover:bg-[#BE185D] text-white border-[#111111]"
+                  : "bg-white text-[#111111] border-[#E5E5E5] hover:border-[#E11D74]"
+              }"
+            >
+              <span>${tb.label}</span>
+              ${
+                tb.badge !== null
+                  ? `<span class="px-1.5 py-0.2 text-[10px] font-bold ${
+                      isActive
+                        ? "bg-white text-[#111111]"
+                        : tb.alert
+                        ? "bg-[#B91C1C] text-white"
+                        : "bg-[#F5F4F0] text-[#111111]"
+                    }">${tb.badge}</span>`
+                  : ""
+              }
+            </button>
+          `;
+        })
+        .join("");
+    }
+
+    /*************************************************************************
+     * 4. LOCK SCREEN RENDERER
+     *************************************************************************/
+    function renderPinLockScreen() {
+      return `
+        <div class="min-h-[calc(100vh-4rem)] bg-[#E11D74] hover:bg-[#BE185D] text-white flex items-center justify-center px-4 py-12">
+          <div class="animate-view w-full max-w-sm text-center space-y-6">
+            <div class="space-y-3">
+              <div class="font-serif text-3xl font-bold tracking-[0.22em] text-white uppercase" style="font-family: 'Cormorant Garamond', Georgia, serif;">VELOURA</div>
+              <h1 class="text-base font-bold uppercase tracking-[0.22em] text-white">VELOURA ADMIN</h1>
+              <p class="text-xs text-white/70">${t("lockSub")}</p>
+              <p class="text-[11px] font-medium text-white/90 bg-white/10 inline-block px-3 py-1 border border-white/20">
+                ${t("lockHint")}
+              </p>
+            </div>
+
+            <!-- 6 PIN Visual Dots -->
+            <div class="flex items-center justify-center gap-3.5 py-2">
+              ${[0, 1, 2, 3, 4, 5]
+                .map((i) => `<span id="admin-pin-dot-${i}" class="w-3.5 h-3.5 rounded-full border border-white/70 transition"></span>`)
+                .join("")}
+            </div>
+
+            <!-- Minimalist Numeric Keypad -->
+            <div class="grid grid-cols-3 gap-2.5 max-w-[260px] mx-auto">
+              ${[1, 2, 3, 4, 5, 6, 7, 8, 9]
+                .map(
+                  (num) => `
+                  <button onclick="enterPinDigit(${num})" class="h-14 border border-white/25 bg-white/5 hover:bg-white hover:text-[#111111] text-base font-semibold transition active:scale-95">
+                    ${num}
+                  </button>
+                `
+                )
+                .join("")}
+              <button onclick="adminState.pinInput=''; updatePinDotsUI();" class="h-14 border border-white/25 text-[11px] font-semibold uppercase text-white/70 hover:text-white">
+                Clear
+              </button>
+              <button onclick="enterPinDigit(0)" class="h-14 border border-white/25 bg-white/5 hover:bg-white hover:text-[#111111] text-base font-semibold transition active:scale-95">
+                0
+              </button>
+              <button onclick="backspacePin()" class="h-14 border border-white/25 text-sm font-semibold hover:bg-white/15">
+                ⌫
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * 5. SCREEN 1: ADMIN HUB (Dashboard & Net Profit / Return Rate Calculator)
+     *************************************************************************/
+    function renderAdminHub() {
+      const deliveredOrders = adminState.orders.filter((o) => getOrderStage(o) === "delivered");
+      const returnedOrders = adminState.orders.filter((o) => getOrderStage(o) === "returned");
+      const shippingOrders = adminState.orders.filter((o) => getOrderStage(o) === "confirmed");
+      const pendingOrders = adminState.orders.filter((o) => getOrderStage(o) === "pending");
+
+      const totalCompletedAndReturned = deliveredOrders.length + returnedOrders.length;
+      const returnRate =
+        totalCompletedAndReturned > 0
+          ? Math.round((returnedOrders.length / totalCompletedAndReturned) * 100)
+          : 0;
+
+      // Gross revenue (excluding pass-through delivery agency fees)
+      const grossRevenue = deliveredOrders.reduce(
+        (sum, o) => sum + (Number(o.totalPrice || 0) - Number(o.deliveryFee || 0)),
+        0
+      );
+
+      // Total COGS for delivered garments
+      const totalCogs = deliveredOrders.reduce((sum, o) => {
+        const orderCost = (o.items || []).reduce(
+          (isum, it) => isum + Number(it.costPrice || 0) * Number(it.qty || 1),
+          0
+        );
+        return sum + orderCost;
+      }, 0);
+
+      // Return shipping penalties for rejected deliveries
+      const penaltyPerReturn = Number(adminState.settings.returnPenaltyCost || 300);
+      const totalReturnPenalties = returnedOrders.length * penaltyPerReturn;
+
+      const netProfit = grossRevenue - totalCogs - totalReturnPenalties;
+      const outOfStockCount = adminState.products.filter((p) => getProductTotalStock(p) === 0).length;
+
+      return `
+        <div class="animate-view max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+          <!-- Financial & Operational KPIs -->
+          <section class="grid grid-cols-2 lg:grid-cols-6 gap-3.5">
+            <div class="bg-[#E11D74] hover:bg-[#BE185D] text-white p-4 border border-[#111111] col-span-2 lg:col-span-2">
+              <div class="text-[10px] font-semibold uppercase tracking-[0.16em] opacity-75">${t("kpiNetProfit")}</div>
+              <div class="text-2xl sm:text-3xl font-bold mt-1.5">${formatDA(netProfit)}</div>
+              <div class="text-[11px] opacity-70 mt-1.5">
+                CA (${formatDA(grossRevenue)}) − Coût (${formatDA(totalCogs)}) − Retours (${formatDA(totalReturnPenalties)})
+              </div>
+            </div>
+
+            <div class="bg-[#FAFAFA] border border-[#E5E5E5] p-4">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">${t("kpiGrossRev")}</div>
+              <div class="text-lg sm:text-xl font-bold mt-1.5">${formatDA(grossRevenue)}</div>
+              <div class="text-[11px] text-[#15803D] font-medium mt-1">${deliveredOrders.length} colis payés</div>
+            </div>
+
+            <div class="bg-[#FAFAFA] border border-[#E5E5E5] p-4">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">${t("kpiReturnRate")}</div>
+              <div class="text-lg sm:text-xl font-bold mt-1.5 ${returnRate > 20 ? "text-[#B91C1C]" : "text-[#111111]"}">${returnRate}%</div>
+              <div class="text-[11px] text-[#6B7280] mt-1">${returnedOrders.length} rejetés / ${totalCompletedAndReturned}</div>
+            </div>
+
+            <div class="bg-[#FAFAFA] border border-[#E5E5E5] p-4">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">${t("kpiPending")}</div>
+              <div class="text-lg sm:text-xl font-bold mt-1.5">${pendingOrders.length}</div>
+              <div class="text-[11px] text-[#6B7280] mt-1">${shippingOrders.length} en livraison</div>
+            </div>
+
+            <div class="bg-[#FAFAFA] border border-[#E5E5E5] p-4">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">${t("kpiOutOfStock")}</div>
+              <div class="text-lg sm:text-xl font-bold mt-1.5 ${outOfStockCount > 0 ? "text-[#B91C1C]" : ""}">${outOfStockCount}</div>
+              <div class="text-[11px] text-[#6B7280] mt-1">0 pièce restante</div>
+            </div>
+          </section>
+
+          <!-- Quick-Action Workflow Cards -->
+          <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <button onclick="setActiveTab('commandeListe')" class="border border-[#E5E5E5] hover:border-[#E11D74] p-6 text-start flex items-start justify-between gap-4 transition group">
+              <div class="space-y-1.5">
+                <div class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#6B7280]">01 • CALL & CONFIRM</div>
+                <h2 class="text-base font-bold group-hover:underline">${t("tabCommandes")} (${pendingOrders.length})</h2>
+                <p class="text-xs text-[#6B7280]">Appeler les clients, vérifier les numéros flaggés et confirmer vers l'agence de livraison.</p>
+              </div>
+              <span class="text-xl font-light">→</span>
+            </button>
+
+            <button onclick="setActiveTab('buyInventory')" class="border border-[#E5E5E5] hover:border-[#E11D74] p-6 text-start flex items-start justify-between gap-4 transition group">
+              <div class="space-y-1.5">
+                <div class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#6B7280]">02 • DELIVERY AGENCY</div>
+                <h2 class="text-base font-bold group-hover:underline">${t("tabBuyInv")} (${shippingOrders.length + deliveredOrders.length + returnedOrders.length})</h2>
+                <p class="text-xs text-[#6B7280]">Suivre les colis expédiés, marquer Reçu / Rejeté et vérifier la coche acheteur.</p>
+              </div>
+              <span class="text-xl font-light">→</span>
+            </button>
+
+            <button onclick="setActiveTab('productInventory')" class="border border-[#E5E5E5] hover:border-[#E11D74] p-6 text-start flex items-start justify-between gap-4 transition group">
+              <div class="space-y-1.5">
+                <div class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#6B7280]">03 • CATALOG & VARIANTS</div>
+                <h2 class="text-base font-bold group-hover:underline">${t("tabProdInv")} (${adminState.products.length})</h2>
+                <p class="text-xs text-[#6B7280]">Ajouter ou modifier des vêtements, uploader des photos et gérer le stock S / M / L / XL.</p>
+              </div>
+              <span class="text-xl font-light">→</span>
+            </button>
+
+            <button onclick="setActiveTab('outOfStock')" class="border border-[#E5E5E5] hover:border-[#E11D74] p-6 text-start flex items-start justify-between gap-4 transition group">
+              <div class="space-y-1.5">
+                <div class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#B91C1C]">04 • RESTOCK ALERTS</div>
+                <h2 class="text-base font-bold group-hover:underline">${t("tabOutOfStock")} (${outOfStockCount})</h2>
+                <p class="text-xs text-[#6B7280]">Réapprovisionner rapidement les tailles ou articles épuisés sur la boutique.</p>
+              </div>
+              <span class="text-xl font-light">→</span>
+            </button>
+
+            <button onclick="setActiveTab('settings')" class="border border-[#E5E5E5] hover:border-[#E11D74] p-6 text-start flex items-start justify-between gap-4 transition group">
+              <div class="space-y-1.5">
+                <div class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#6B7280]">05 • CONFIGURATION</div>
+                <h2 class="text-base font-bold group-hover:underline">${t("tabSettings")}</h2>
+                <p class="text-xs text-[#6B7280]">Modifier WhatsApp, téléphone boutique, tarifs Stop Desk / Domicile et code PIN 6 chiffres.</p>
+              </div>
+              <span class="text-xl font-light">→</span>
+            </button>
+          </section>
+
+          <!-- Recent Activity Feed -->
+          <section class="border border-[#E5E5E5] p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-[#E5E5E5] pb-3">
+              <h3 class="text-xs font-bold uppercase tracking-widest">Activité Récente (Synchronisée avec App 1)</h3>
+              <span class="text-[11px] text-[#15803D] font-semibold">● Live Storage Connected</span>
+            </div>
+            <div class="divide-y divide-[#E5E5E5]">
+              ${adminState.orders
+                .slice(0, 5)
+                .map(
+                  (o) => `
+                  <div class="py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-2.5">
+                      <span class="font-bold bg-[#F5F4F0] px-2 py-0.5 border border-[#E5E5E5]">${o.id}</span>
+                      <span class="font-semibold">${o.firstName} ${o.lastName}</span>
+                      <span class="text-[#6B7280]">(${WILAYAS_MAP[o.wilayaCode] || o.wilayaCode})</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                      <span class="font-bold">${formatDA(o.totalPrice)}</span>
+                      <span class="px-2 py-0.5 text-[10px] font-bold uppercase ${
+                        o.status === "Delivered"
+                          ? "bg-[#15803D]/10 text-[#15803D]"
+                          : o.status === "Returned"
+                          ? "bg-[#B91C1C]/10 text-[#B91C1C]"
+                          : "bg-[#F5F4F0] text-[#111111]"
+                      }">${o.status}</span>
+                    </div>
+                  </div>
+                `
+                )
+                .join("")}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * 6. SCREEN 2: COMMANDE LISTE (Incoming Orders, Blacklist Flag, Call, Confirm, CSV)
+     *************************************************************************/
+    function renderCommandeListe() {
+      const incoming = adminState.orders.filter((o) => {
+        const st = getOrderStage(o);
+        return st === "pending" || st === "confirmed";
+      });
+
+      return `
+        <div class="animate-view max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E5E5] pb-4">
+            <div>
+              <h1 class="text-lg font-bold uppercase tracking-widest">${t("tabCommandes")} (${incoming.length})</h1>
+              <p class="text-xs text-[#6B7280] mt-0.5">Commandes reçues depuis App 1 (Panier ou Commande Directe)</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="exportCommandeCsv('confirmed')" class="px-4 py-2.5 bg-[#E11D74] hover:bg-[#BE185D] text-white text-xs font-bold uppercase tracking-wider hover:opacity-85 transition">
+                ⬇ ${t("exportCsvBtn")}
+              </button>
+              <button onclick="exportCommandeCsv('all')" class="px-4 py-2.5 border border-[#111111] text-xs font-semibold uppercase tracking-wider hover:bg-[#111111] hover:text-white transition">
+                ⬇ EXPORT ALL (CSV)
+              </button>
+              <button onclick="setActiveTab('buyInventory')" class="px-4 py-2.5 border border-[#E5E5E5] text-xs font-semibold uppercase tracking-wider hover:border-[#E11D74] transition">
+                ${t("tabBuyInv")} →
+              </button>
+              <button type="button" onclick="setActiveTab('hub')" aria-label="Close" class="w-9 h-9 border border-[#E5E5E5] flex items-center justify-center text-sm hover:border-[#E11D74] transition">✕</button>
+            </div>
+          </div>
+
+          ${
+            incoming.length === 0
+              ? `<div class="border border-[#E5E5E5] p-14 text-center space-y-2">
+                  <p class="text-sm font-medium">Aucune nouvelle commande en attente d'appel.</p>
+                  <p class="text-xs text-[#6B7280]">Les nouvelles commandes passées sur App 1 apparaîtront ici instantanément.</p>
+                </div>`
+              : `<div class="space-y-4">
+                  ${incoming
+                    .map((cmd) => {
+                      const wilayaLabel = WILAYAS_MAP[cmd.wilayaCode] || cmd.wilaya || cmd.wilayaCode || "";
+                      const phoneStr = cmd.phone || "";
+                      const custName = (cmd.firstName || cmd.lastName) ? `${cmd.firstName || ""} ${cmd.lastName || ""}`.trim() : (cmd.customerName || cmd.name || "Client");
+                      const baladiyaStr = cmd.baladiya || "";
+                      const itemsArr = Array.isArray(cmd.items) ? cmd.items : Object.values(cmd.items || {});
+                      const pastRejected = getRejectedCountForPhone(phoneStr);
+                      const itemsSubtotal = Number(cmd.totalPrice || 0) - Number(cmd.shippingCost ?? cmd.deliveryFee ?? 0);
+                      const stage = getOrderStage(cmd);
+                      const isConfirmed = stage === "confirmed";
+
+                      return `
+                        <div class="border ${isConfirmed ? "border-[#111111] bg-[#FAFAFA]/60" : "border-[#E5E5E5]"} p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                          <div class="space-y-2.5 flex-1">
+                            <!-- Header Badges & Blacklist Warning -->
+                            <div class="flex flex-wrap items-center gap-2">
+                              <span class="bg-[#E11D74] hover:bg-[#BE185D] text-white text-xs font-bold px-2.5 py-0.5">${cmd.id}</span>
+                              ${
+                                isConfirmed
+                                  ? `<span class="text-[11px] font-bold uppercase px-2.5 py-0.5 bg-[#E11D74] hover:bg-[#BE185D] text-white">Confirmed — In Delivery</span>`
+                                  : `<span class="text-[11px] font-semibold uppercase px-2.5 py-0.5 bg-[#F5F4F0] border border-[#E5E5E5]">Pending Call</span>`
+                              }
+                              <span class="font-bold text-sm">${custName}</span>
+                              <span class="text-xs px-2.5 py-0.5 bg-[#F5F4F0] border border-[#E5E5E5]">
+                                ${wilayaLabel}${baladiyaStr ? " — " + baladiyaStr : ""} (${cmd.deliveryType === "desk" || cmd.deliveryType === "Stop-Desk" ? "Stop-Desk" : "À Domicile"})
+                              </span>
+                              ${
+                                pastRejected > 0
+                                  ? `<span class="text-[11px] font-bold px-2.5 py-0.5 bg-[#B91C1C] text-white">
+                                      ${t("blacklistWarning")} (${pastRejected})
+                                    </span>`
+                                  : ""
+                              }
+                              ${
+                                cmd.called
+                                  ? `<span class="text-[11px] font-semibold text-[#15803D]">📞 Appelé (${cmd.calledAt || "Oui"})</span>`
+                                  : ""
+                              }
+                            </div>
+
+                            <!-- Phone Number -->
+                            <div class="text-xs font-bold tracking-wide" dir="ltr">📱 ${phoneStr || "—"}</div>
+
+                            <!-- Ordered Garments (Stacked) + Breakdown -->
+                            <div class="bg-[#FAFAFA] border border-[#E5E5E5] p-3.5 text-xs space-y-2">
+                              <div class="divide-y divide-[#E5E5E5]">
+                                ${itemsArr
+                                  .map((it) => {
+                                    const pMatch = adminState.products.find((p) => p.id === it.productId);
+                                    const thumb = pMatch && pMatch.images && pMatch.images[0] ? pMatch.images[0] : "../images/prod-rouge-mat.jpg";
+                                    return `
+                                      <div class="py-2 first:pt-0 flex items-center gap-3">
+                                        <img src="${thumb}" alt="${it.titleFr}" class="w-10 h-12 object-cover bg-[#F5F4F0] border border-[#E5E5E5] shrink-0" />
+                                        <div class="flex-1 min-w-0">
+                                          <div class="font-semibold text-[#111111] truncate">${it.titleFr || it.title || "Article"}</div>
+                                          <div class="text-[11px] text-[#6B7280]">${it.colorName || ""} / Taille <strong>${it.size || "—"}</strong> × ${it.qty || 1}</div>
+                                        </div>
+                                        <span class="font-semibold whitespace-nowrap">${formatDA((it.price || 0) * (it.qty || 1))}</span>
+                                      </div>
+                                    `;
+                                  })
+                                  .join("")}
+                              </div>
+                              <div class="pt-2 border-t border-[#E5E5E5] flex flex-wrap justify-between gap-2 text-[#6B7280]">
+                                <span>Produit: ${formatDA(itemsSubtotal)} + Livraison: ${formatDA(cmd.shippingCost ?? cmd.deliveryFee ?? 0)}</span>
+                                <span class="font-bold text-sm text-[#111111]">Total COD : ${formatDA(cmd.totalPrice)}</span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <!-- Action Buttons: Status Buttons / WhatsApp Confirm / Call / Confirm / Copy Slip / Cancel -->
+                          <div class="flex flex-wrap items-center gap-2">
+                            <div class="flex flex-wrap items-center gap-1 border border-[#E5E5E5] bg-[#FAFAFA] p-1">
+                              ${["En attente", "Confirmée", "Expédiée", "Livrée", "Annulée"]
+                                .map((stOpt) => {
+                                  const cur = String(cmd.status || "En attente");
+                                  const mappedCur =
+                                    cur === "Pending Confirmation" ? "En attente"
+                                    : (cur === "Confirmed / Shipping" || cur === "Confirmed") ? "Confirmée"
+                                    : cur === "Delivered" ? "Livrée"
+                                    : (cur === "Returned" || cur === "Rejected" || cur === "Cancelled") ? "Annulée"
+                                    : cur;
+                                  const isSel = mappedCur === stOpt;
+                                  return `<button type="button" onclick="updateOrderStatus('${cmd.id}', '${stOpt}')" class="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider transition ${
+                                    isSel ? "bg-[#E11D74] hover:bg-[#BE185D] text-white" : "bg-white text-[#111111] hover:bg-[#F5F4F0]"
+                                  }">${stOpt}</button>`;
+                                })
+                                .join("")}
+                            </div>
+
+                            <button
+                              type="button"
+                              onclick="openWhatsAppConfirm('${cmd.id}')"
+                              class="px-3.5 py-2.5 border border-[#111111] bg-[#E11D74] hover:bg-[#BE185D] text-white text-xs font-bold uppercase tracking-wider hover:opacity-85 transition flex items-center gap-1.5"
+                            >
+                              <span>💬 WhatsApp Confirm</span>
+                            </button>
+
+                            ${
+                              isConfirmed
+                                ? `
+                                  <button
+                                    onclick="markDeliveryOutcome('${cmd.id}', 'Delivered')"
+                                    class="px-4 py-2.5 bg-[#15803D] text-white text-xs font-bold uppercase tracking-wider hover:opacity-90 transition"
+                                  >
+                                    ✓ Mark Delivered
+                                  </button>
+
+                                  <button
+                                    onclick="markDeliveryOutcome('${cmd.id}', 'Returned')"
+                                    class="px-4 py-2.5 border border-[#B91C1C] text-[#B91C1C] text-xs font-bold uppercase tracking-wider hover:bg-[#B91C1C] hover:text-white transition"
+                                  >
+                                    ✕ Mark Returned
+                                  </button>
+
+                                  <button
+                                    onclick="copyShippingSlip('${cmd.id}')"
+                                    class="px-3.5 py-2.5 border border-[#E5E5E5] bg-white hover:border-[#E11D74] text-xs font-medium"
+                                  >
+                                    📋 ${t("copySlipBtn")}
+                                  </button>
+                                `
+                                : `
+                                  <a
+                                    href="tel:${String(cmd.phone).replace(/\s+/g, "")}"
+                                    onclick="logBuyerCall('${cmd.id}')"
+                                    class="px-4 py-2.5 border border-[#111111] text-xs font-semibold uppercase tracking-wider hover:bg-[#F5F4F0] transition"
+                                  >
+                                    📞 ${t("callBuyerBtn")}
+                                  </a>
+
+                                  <button
+                                    onclick="confirmBuyerOrder('${cmd.id}')"
+                                    class="px-5 py-2.5 bg-[#E11D74] hover:bg-[#BE185D] text-white text-xs font-bold uppercase tracking-wider hover:opacity-85 transition"
+                                  >
+                                    ✓ ${t("confirmOrderBtn")}
+                                  </button>
+
+                                  <button
+                                    onclick="copyShippingSlip('${cmd.id}')"
+                                    class="px-3.5 py-2.5 border border-[#E5E5E5] hover:border-[#E11D74] text-xs font-medium"
+                                  >
+                                    📋 ${t("copySlipBtn")}
+                                  </button>
+
+                                  <button
+                                    onclick="cancelPendingOrder('${cmd.id}')"
+                                    class="px-3 py-2.5 border border-[#E5E5E5] hover:border-[#B91C1C] text-[#B91C1C] text-xs font-semibold"
+                                  >
+                                    ✕ ${t("cancelOrderBtn")}
+                                  </button>
+                                `
+                            }
+                          </div>
+                        </div>
+                      `;
+                    })
+                    .join("")}
+                </div>`
+          }
+        </div>
+      `;
+    }
+
+    function logBuyerCall(orderId) {
+      const ord = adminState.orders.find((o) => o.id === orderId);
+      if (!ord) return;
+      ord.called = true;
+      ord.calledAt = new Date().toTimeString().slice(0, 5);
+      writeStorage(KEYS.ORDERS, adminState.orders);
+      showToast(`Appel enregistré pour ${ord.firstName} (${ord.calledAt})`);
+      renderAdminViewport();
+    }
+
+    function confirmBuyerOrder(orderId) {
+      const ord = adminState.orders.find((o) => o.id === orderId);
+      if (!ord) return;
+      pushUndoSnapshot(`Confirmation ${ord.id}`);
+      if (!ord.stockDeducted) {
+        (ord.items || []).forEach((it) => {
+          const prod = adminState.products.find((p) => p.id === it.productId);
+          if (prod) {
+            const key = `${it.colorName}|${it.size}`;
+            if (typeof prod.variants[key] === "number") {
+              prod.variants[key] = Math.max(0, prod.variants[key] - Number(it.qty || 1));
+            }
+          }
+        });
+        ord.stockDeducted = true;
+        writeStorage(KEYS.PRODUCTS, adminState.products);
+      }
+      ord.status = "Confirmed / Shipping";
+      ord.confirmedAt = new Date().toISOString().slice(0, 16).replace("T", " ");
+      writeStorage(KEYS.ORDERS, adminState.orders);
+      syncAdminShell();
+      renderAdminViewport();
+      showToast(`Commande ${ord.id} confirmée — En cours de livraison`, false, true);
+    }
+
+    function cancelPendingOrder(orderId) {
+      const idx = adminState.orders.findIndex((o) => o.id === orderId);
+      if (idx === -1) return;
+      pushUndoSnapshot(`Suppression ${orderId}`);
+      const [removed] = adminState.orders.splice(idx, 1);
+      // Restore stock pieces for every item
+      (removed.items || []).forEach((it) => {
+        const prod = adminState.products.find((p) => p.id === it.productId);
+        if (prod) {
+          const key = `${it.colorName}|${it.size}`;
+          prod.variants[key] = (prod.variants[key] || 0) + Number(it.qty || 1);
+        }
+      });
+      writeStorage(KEYS.PRODUCTS, adminState.products);
+      writeStorage(KEYS.ORDERS, adminState.orders);
+      syncAdminShell();
+      showToast(`Commande ${orderId} annulée et stock restauré`, true, true);
+      renderAdminViewport();
+    }
+
+    function copyShippingSlip(orderId) {
+      const ord = adminState.orders.find((o) => o.id === orderId);
+      if (!ord) return;
+      const wLabel = WILAYAS_MAP[ord.wilayaCode] || ord.wilayaCode;
+      const itemsStr = (ord.items || [])
+        .map((it) => `${it.titleFr} (${it.colorName} / ${it.size}) x${it.qty}`)
+        .join(" + ");
+      const slipText = `${adminState.settings.brandName || "VELOURA"} | Réf: ${ord.id} | Client: ${ord.firstName} ${ord.lastName} | Tél: ${ord.phone} | Wilaya: ${wLabel} | Commune: ${ord.baladiya} | Mode: ${ord.deliveryType === "desk" || ord.deliveryType === "Stop-Desk" ? "STOP DESK" : "À DOMICILE"} | Articles: ${itemsStr} | Total COD: ${ord.totalPrice} DA`;
+
+      const ta = document.createElement("textarea");
+      ta.value = slipText;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast("Bordereau de livraison copié !");
+    }
+
+    function updateOrderStatus(orderId, newStatus) {
+      const ord = adminState.orders.find((o) => o.id === orderId);
+      if (!ord) return;
+      pushUndoSnapshot(`Statut ${orderId} -> ${newStatus}`);
+      ord.status = newStatus;
+      if (newStatus === "Livrée") {
+        ord.buyerReceived = true;
+      } else {
+        ord.buyerReceived = false;
+      }
+      writeStorage(KEYS.ORDERS, adminState.orders);
+      syncAdminShell();
+      renderAdminViewport();
+      showToast(`Commande ${orderId} : ${newStatus}`);
+    }
+
+    function openWhatsAppConfirm(orderId) {
+      const ord = adminState.orders.find((o) => o.id === orderId);
+      if (!ord) return;
+      let digits = String(ord.phone || "").replace(/\D/g, "");
+      if (digits.startsWith("0")) digits = "213" + digits.slice(1);
+      else if (!digits.startsWith("213")) digits = "213" + digits;
+
+      const wLabel = WILAYAS_MAP[ord.wilayaCode] || ord.wilayaCode;
+      const delivMode = ord.deliveryType === "desk" || ord.deliveryType === "Stop-Desk" ? "Stop-Desk" : "À Domicile";
+      const itemsSummary = (ord.items || [])
+        .map((it) => `${it.titleFr} (${it.colorName} / ${it.size}) x${it.qty}`)
+        .join(", ");
+
+      const msg =
+        `Bonjour ${ord.firstName} ${ord.lastName},\n` +
+        `Votre commande VELOURA *#${ord.id}* (${itemsSummary}) vers *${wLabel}* (${ord.baladiya} — ${delivMode}) est en cours de confirmation.\n` +
+        `Total COD : *${formatDA(ord.totalPrice)}*.\n\n` +
+        `مرحباً ${ord.firstName}، تم تسجيل طلبيتكم #${ord.id} من VELOURA بقيمة ${formatDA(ord.totalPrice)} (${wLabel} - ${delivMode}). يرجى تأكيد العنوان للإرسال.`;
+
+      const url = `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
+      window.open(url, "_blank");
+    }
+
+    async function exportCommandeCsv(scope = "confirmed") {
+      const list =
+        scope === "all"
+          ? adminState.orders
+          : adminState.orders.filter((o) => getOrderStage(o) === "confirmed");
+      if (list.length === 0) {
+        showToast(
+          scope === "all"
+            ? "Aucune commande à exporter"
+            : "Aucune commande confirmée à exporter",
+          true
+        );
+        return;
+      }
+      const rows = [
+        [
+          "Order_ID",
+          "Date",
+          "Client_Nom",
+          "Telephone",
+          "Wilaya",
+          "Commune_Baladiya",
+          "Type_Livraison",
+          "Produits_Details",
+          "Quantite_Totale",
+          "Montant_COD_DA",
+          "Remarque"
+        ]
+      ];
+      list.forEach((o) => {
+        const wLabel = WILAYAS_MAP[o.wilayaCode] || o.wilayaCode;
+        const itemSummary = (o.items || [])
+          .map((i) => `${i.titleFr} [${i.colorName} - ${i.size}] x${i.qty}`)
+          .join(" ; ");
+        const totalQty = (o.items || []).reduce((s, i) => s + Number(i.qty || 1), 0);
+        const remarkParts = [];
+        if (o.promoCode) remarkParts.push(`Promo:${o.promoCode}`);
+        if (o.status) remarkParts.push(`Statut:${o.status}`);
+        rows.push([
+          o.id,
+          `"${String(o.createdAt || "").replace(/"/g, '""')}"`,
+          `"${String(o.firstName || "").replace(/"/g, '""')} ${String(o.lastName || "").replace(/"/g, '""')}"`,
+          o.phone,
+          `"${String(wLabel).replace(/"/g, '""')}"`,
+          `"${String(o.baladiya || "").replace(/"/g, '""')}"`,
+          o.deliveryType === "desk" || o.deliveryType === "Stop-Desk" ? "Stop-Desk" : "Domicile",
+          `"${itemSummary.replace(/"/g, '""')}"`,
+          totalQty,
+          o.totalPrice,
+          `"${remarkParts.join(" | ").replace(/"/g, '""')}"`
+        ]);
+      });
+
+      const csvText = "\uFEFF" + rows.map((r) => r.join(",")).join("\n");
+      const filename = `BLACK_CODE_${scope === "all" ? "ALL" : "CONFIRMED"}_${new Date().toISOString().slice(0, 10)}.csv`;
+
+      // 1. Mobile / Android WebView Share Sheet (WhatsApp, Files, Drive)
+      try {
+        if (navigator.share) {
+          const csvFile = new File([csvText], filename, { type: "text/csv;charset=utf-8;" });
+          if (!navigator.canShare || navigator.canShare({ files: [csvFile] })) {
+            await navigator.share({
+              files: [csvFile],
+              title: "VELOURA Commandes"
+            });
+            showToast("CSV prêt à partager / enregistrer !");
+            return;
+          }
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+      }
+
+      // 2. Desktop standard Blob download + Clipboard fallback
+      try {
+        const blob = new Blob([csvText], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch {}
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(csvText.replace(/^\uFEFF/, ""));
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = csvText.replace(/^\uFEFF/, "");
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        showToast("CSV exporté & copié dans le presse-papiers !");
+      } catch {
+        showToast("CSV généré !");
+      }
+    }
+
+    /*************************************************************************
+     * 7. SCREEN 3: BUY INVENTORY (Completed History: Delivered & Returned Only)
+     *************************************************************************/
+    function updateBuyLineTotal() {
+      const q = Number(document.getElementById("buy-qty")?.value || 0);
+      const p = Number(document.getElementById("buy-unit-price")?.value || 0);
+      const out = document.getElementById("buy-line-total");
+      if (out) out.textContent = formatDA(q * p);
+    }
+
+    function saveBuyRecord(e) {
+      e.preventDefault();
+      const date = document.getElementById("buy-date").value || new Date().toISOString().slice(0, 10);
+      const prodSel = document.getElementById("buy-product-select").value;
+      const customName = (document.getElementById("buy-product-custom").value || "").trim();
+      const matchedProd = adminState.products.find((p) => p.id === prodSel);
+      const productName = prodSel === "__custom__" ? customName : (matchedProd ? matchedProd.titleFr : customName);
+      if (!productName) {
+        showToast("Veuillez saisir le nom de l'article", true);
+        return;
+      }
+      const supplier = (document.getElementById("buy-supplier").value || "").trim();
+      const variant = (document.getElementById("buy-variant").value || "").trim();
+      const qty = Math.max(1, Number(document.getElementById("buy-qty").value || 1));
+      const unitPrice = Math.max(0, Number(document.getElementById("buy-unit-price").value || 0));
+      const addToStock = Boolean(document.getElementById("buy-add-stock")?.checked);
+
+      const rec = {
+        id: adminState.editingBuyId || ("BUY-" + Date.now()),
+        date,
+        productId: matchedProd ? matchedProd.id : null,
+        productName,
+        supplier,
+        variant,
+        qty,
+        unitPrice,
+        lineTotal: qty * unitPrice,
+        createdAt: new Date().toISOString()
+      };
+
+      const list = Array.isArray(adminState.buyRecords) ? [...adminState.buyRecords] : [];
+      const existingIdx = list.findIndex((r) => r.id === rec.id);
+      if (existingIdx !== -1) list[existingIdx] = rec;
+      else list.unshift(rec);
+      adminState.buyRecords = list;
+      adminState.editingBuyId = null;
+      writeStorage(KEYS.BUY_RECORDS, adminState.buyRecords);
+
+      if (addToStock && matchedProd) {
+        pushUndoSnapshot("Achat stock " + productName);
+        const vType = inferVariantType(matchedProd);
+        let targetColor = (vType === "ml_only" || vType === "simple") ? "Standard" : ((matchedProd.colors && matchedProd.colors[0] && matchedProd.colors[0].nameFr) || "Standard");
+        let targetSize = (vType === "ml_only" || vType === "shades_and_ml") ? ((matchedProd.sizes && matchedProd.sizes[0]) || "30 ml") : "Standard";
+        if (variant) {
+          const parts = variant.split(/[\/|,-]+/).map((s) => s.trim()).filter(Boolean);
+          if (parts.length >= 1 && (matchedProd.colors || []).length > 0) {
+            const foundColor = matchedProd.colors.find((c) => c.nameFr.toLowerCase() === parts[0].toLowerCase());
+            if (foundColor) targetColor = foundColor.nameFr;
+          }
+          if (parts.length >= 2) targetSize = parts[1];
+          else if (parts.length === 1 && /ml|g$/i.test(parts[0])) targetSize = parts[0];
+        }
+        const key = `${targetColor}|${targetSize}`;
+        const cur = Number((matchedProd.variants && matchedProd.variants[key]) || 0);
+        const nextVal = cur + qty;
+        if (!matchedProd.variants) matchedProd.variants = {};
+        matchedProd.variants[key] = nextVal;
+        if (!matchedProd.stockByColorAndSize) matchedProd.stockByColorAndSize = {};
+        if (!matchedProd.stockByColorAndSize[targetColor]) matchedProd.stockByColorAndSize[targetColor] = {};
+        matchedProd.stockByColorAndSize[targetColor][targetSize] = nextVal;
+        writeStorage(KEYS.PRODUCTS, adminState.products);
+      }
+
+    /*************************************************************************
+     * 10. SCREEN 6: OWNER SETTINGS (WhatsApp, Phone, 6-Digit PIN, Delivery Fees)
+     *************************************************************************/
+      syncAdminShell();
+      renderAdminViewport();
+      showToast("Achat enregistré !");
+    }
+
+    function editBuyRecord(id) {
+      adminState.editingBuyId = id;
+      renderAdminViewport();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function deleteBuyRecord(id) {
+      adminState.buyRecords = (adminState.buyRecords || []).filter((r) => r.id !== id);
+      writeStorage(KEYS.BUY_RECORDS, adminState.buyRecords);
+      renderAdminViewport();
+      showToast("Achat supprimé");
+    }
+
+    function renderBuyInventory() {
+      const allBuys = Array.isArray(adminState.buyRecords) ? adminState.buyRecords : [];
+      const grandTotalDA = allBuys.reduce((s, r) => s + Number(r.lineTotal || 0), 0);
+      const grandTotalUnits = allBuys.reduce((s, r) => s + Number(r.qty || 0), 0);
+      const filteredBuys = adminState.buyDateFilter
+        ? allBuys.filter((r) => r.date === adminState.buyDateFilter)
+        : allBuys;
+      const filteredDA = filteredBuys.reduce((s, r) => s + Number(r.lineTotal || 0), 0);
+
+      const groupedByDay = {};
+      filteredBuys.forEach((r) => {
+        const d = r.date || "Sans date";
+        if (!groupedByDay[d]) groupedByDay[d] = [];
+        groupedByDay[d].push(r);
+      });
+      const sortedDays = Object.keys(groupedByDay).sort((a, b) => b.localeCompare(a));
+      const editingRec = adminState.editingBuyId ? allBuys.find((r) => r.id === adminState.editingBuyId) : null;
+      const todayStr = new Date().toISOString().slice(0, 10);
+
+      const buySectionHtml = `
+        <div class="space-y-6 pb-8 border-b border-[#E5E5E5]">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold uppercase tracking-widest">BUY INVENTORY / ACHATS STOCK (${allBuys.length})</h2>
+              <p class="text-xs text-[#6B7280] mt-0.5">Journal quotidien des achats fournisseurs & total cumulé (stores/veloura/buy_records)</p>
+            </div>
+          </div>
+
+          <!-- Grand Total Cumulative KPI Card -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="p-5 bg-[#E11D74] hover:bg-[#BE185D] text-white border border-[#111111]">
+              <div class="text-[10px] font-bold uppercase tracking-[0.18em] opacity-75">Total Cumulé des Achats (All Days)</div>
+              <div class="text-2xl font-bold mt-2">${formatDA(grandTotalDA)}</div>
+            </div>
+            <div class="p-5 bg-[#F5F4F0] text-[#111111] border border-[#E5E5E5]">
+              <div class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#6B7280]">Total Units Purchased</div>
+              <div class="text-2xl font-bold mt-2">${grandTotalUnits} pcs</div>
+            </div>
+            <div class="p-5 bg-white text-[#111111] border border-[#E5E5E5]">
+              <div class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#6B7280]">${adminState.buyDateFilter ? "Total Filtre (" + adminState.buyDateFilter + ")" : "Jours enregistrés"}</div>
+              <div class="text-2xl font-bold mt-2">${adminState.buyDateFilter ? formatDA(filteredDA) : sortedDays.length + " jours"}</div>
+            </div>
+          </div>
+
+          <!-- Record New Stock Purchase Form -->
+          <form onsubmit="saveBuyRecord(event)" class="bg-[#FAFAFA] border border-[#E5E5E5] p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-widest">${editingRec ? "Modifier l'achat" : "Enregistrer un Nouvel Achat Stock"}</h3>
+              ${editingRec ? '<button type="button" onclick="adminState.editingBuyId=null; renderAdminViewport();" class="text-xs underline">Annuler</button>' : ""}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Date</label>
+                <input id="buy-date" type="date" required value="${editingRec ? editingRec.date : todayStr}" class="w-full bg-white border border-[#E5E5E5] px-3 py-2 text-xs focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Produit / Article</label>
+                <select id="buy-product-select" class="w-full bg-white border border-[#E5E5E5] px-3 py-2 text-xs focus:outline-none">
+                  ${adminState.products.map((p) => `<option value="${p.id}" ${editingRec && editingRec.productId === p.id ? "selected" : ""}>${p.titleFr}</option>`).join("")}
+                  <option value="__custom__" ${editingRec && !editingRec.productId ? "selected" : ""}>Autre / Personnalisé</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Nom personnalisé (si Autre)</label>
+                <input id="buy-product-custom" type="text" value="${editingRec && !editingRec.productId ? editingRec.productName : ""}" placeholder="Ex: Tissu Coton 260g" class="w-full bg-white border border-[#E5E5E5] px-3 py-2 text-xs focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Fournisseur (optionnel)</label>
+                <input id="buy-supplier" type="text" value="${editingRec ? (editingRec.supplier || "") : ""}" placeholder="Ex: Atelier Alger" class="w-full bg-white border border-[#E5E5E5] px-3 py-2 text-xs focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Couleur & Taille (opt.)</label>
+                <input id="buy-variant" type="text" value="${editingRec ? (editingRec.variant || "") : ""}" placeholder="Ex: Noir / L" class="w-full bg-white border border-[#E5E5E5] px-3 py-2 text-xs focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Quantité achetée</label>
+                <input id="buy-qty" type="number" min="1" required value="${editingRec ? editingRec.qty : 10}" oninput="updateBuyLineTotal()" class="w-full bg-white border border-[#E5E5E5] px-3 py-2 text-xs focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Prix Unitaire (DA)</label>
+                <input id="buy-unit-price" type="number" min="0" required value="${editingRec ? editingRec.unitPrice : 1500}" oninput="updateBuyLineTotal()" class="w-full bg-white border border-[#E5E5E5] px-3 py-2 text-xs focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <label class="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer">
+                <input id="buy-add-stock" type="checkbox" ${editingRec ? "" : "checked"} class="w-4 h-4 accent-[#111111]" />
+                <span>Add bought quantity to product stock</span>
+              </label>
+              <div class="flex items-center gap-4">
+                <div class="text-xs font-bold">Total Ligne : <span id="buy-line-total">${formatDA(editingRec ? editingRec.lineTotal : 15000)}</span></div>
+                <button type="submit" class="px-6 py-2.5 bg-[#E11D74] hover:bg-[#BE185D] text-white text-xs font-bold uppercase tracking-widest hover:opacity-90 transition">
+                  ${editingRec ? "Mettre à jour" : "+ Enregistrer Achat"}
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Date Filter + Grouped By Day List -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-semibold uppercase tracking-wider text-[#6B7280]">Filtrer par jour :</label>
+              <input id="buy-date-filter" type="date" value="${adminState.buyDateFilter || ""}" onchange="adminState.buyDateFilter=this.value; renderAdminViewport();" class="border border-[#E5E5E5] px-3 py-1.5 text-xs bg-white" />
+              ${adminState.buyDateFilter ? '<button type="button" onclick="adminState.buyDateFilter=\'\'; renderAdminViewport();" class="px-2.5 py-1.5 border border-[#E5E5E5] text-xs">Tout afficher</button>' : ""}
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            ${
+              sortedDays.length === 0
+                ? '<div class="border border-[#E5E5E5] p-8 text-center text-xs text-[#6B7280]">Aucun achat enregistré pour le moment.</div>'
+                : sortedDays.map((day) => {
+                    const dayItems = groupedByDay[day];
+                    const dayDA = dayItems.reduce((s, r) => s + Number(r.lineTotal || 0), 0);
+                    const dayUnits = dayItems.reduce((s, r) => s + Number(r.qty || 0), 0);
+                    return `
+                      <div class="border border-[#E5E5E5] bg-white">
+                        <div class="px-4 py-3 bg-[#F5F4F0] border-b border-[#E5E5E5] flex flex-wrap items-center justify-between gap-2">
+                          <span class="text-xs font-bold uppercase tracking-widest">${day}</span>
+                          <div class="flex items-center gap-4 text-xs font-bold">
+                            <span class="text-[#6B7280]">${dayUnits} pcs</span>
+                            <span>${formatDA(dayDA)}</span>
+                          </div>
+                        </div>
+                        <div class="divide-y divide-[#E5E5E5]">
+                          ${dayItems.map((r) => `
+                            <div class="p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+                              <div class="space-y-0.5">
+                                <div class="font-bold text-[#111111]">${r.productName} ${r.variant ? `<span class="text-[#6B7280] font-normal">(${r.variant})</span>` : ""}</div>
+                                <div class="text-[11px] text-[#6B7280]">${r.supplier ? r.supplier + " • " : ""}${r.qty} × ${formatDA(r.unitPrice)}</div>
+                              </div>
+                              <div class="flex items-center gap-3">
+                                <span class="font-bold">${formatDA(r.lineTotal)}</span>
+                                <button type="button" onclick="editBuyRecord('${r.id}')" class="px-2.5 py-1 border border-[#E5E5E5] hover:border-[#E11D74] text-[10px] font-semibold uppercase">Edit</button>
+                                <button type="button" onclick="deleteBuyRecord('${r.id}')" class="px-2.5 py-1 border border-[#E5E5E5] text-[#B91C1C] hover:border-[#B91C1C] text-[10px] font-semibold uppercase">✕</button>
+                              </div>
+                            </div>
+                          `).join("")}
+                        </div>
+                      </div>
+                    `;
+                  }).join("")
+            }
+          </div>
+        </div>
+      `;
+
+      const completedAll = adminState.orders.filter((o) => {
+        const st = getOrderStage(o);
+        return st === "delivered" || st === "returned";
+      });
+
+      const deliveredList = completedAll.filter((o) => getOrderStage(o) === "delivered");
+      const returnedList = completedAll.filter((o) => getOrderStage(o) === "returned");
+
+      const deliveredRevenue = deliveredList.reduce((s, o) => s + Number(o.totalPrice || 0), 0);
+      const returnedValue = returnedList.reduce((s, o) => s + Number(o.totalPrice || 0), 0);
+
+      const hiddenCount = completedAll.filter((o) => o.hiddenInHistory).length;
+      const visibleOrders = completedAll.filter((o) => adminState.showHiddenHistory || !o.hiddenInHistory);
+
+      const allSelected =
+        visibleOrders.length > 0 && visibleOrders.every((o) => adminState.selectedBuyIds.includes(o.id));
+      const selectedCount = adminState.selectedBuyIds.filter((id) =>
+        visibleOrders.some((o) => o.id === id)
+      ).length;
+
+      return `
+        <div class="animate-view max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+          ${buySectionHtml}
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E5E5] pb-4">
+            <div>
+              <h1 class="text-lg font-bold uppercase tracking-widest">${t("tabBuyInv")} (${visibleOrders.length})</h1>
+              <p class="text-xs text-[#6B7280] mt-0.5">Historique des commandes terminées (Livrées & Retournées) — Synchronisé avec App 1</p>
+            </div>
+            <button type="button" onclick="setActiveTab('hub')" aria-label="Close" class="w-9 h-9 border border-[#E5E5E5] flex items-center justify-center text-sm hover:border-[#E11D74] transition">✕</button>
+          </div>
+
+          <!-- Two Prominent Summary Stat Cards: Total Delivered (Green) & Total Returned (Red) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-5 border" style="background-color:#ECFDF5; color:#065F46; border-color:#065F46;">
+              <div class="text-[11px] font-bold uppercase tracking-[0.16em] opacity-80">Total Delivered</div>
+              <div class="mt-2 flex items-baseline justify-between gap-2">
+                <span class="text-2xl font-bold">${deliveredList.length} ${deliveredList.length === 1 ? "Order" : "Orders"}</span>
+                <span class="text-lg font-bold">${formatDA(deliveredRevenue)}</span>
+              </div>
+            </div>
+
+            <div class="p-5 border" style="background-color:#FEF2F2; color:#991B1B; border-color:#991B1B;">
+              <div class="text-[11px] font-bold uppercase tracking-[0.16em] opacity-80">Total Returned</div>
+              <div class="mt-2 flex items-baseline justify-between gap-2">
+                <span class="text-2xl font-bold">${returnedList.length} ${returnedList.length === 1 ? "Order" : "Orders"}</span>
+                <span class="text-lg font-bold">${formatDA(returnedValue)}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bulk Selection Toolbar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-[#FAFAFA] border border-[#E5E5E5] px-4 py-3">
+            <label class="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer">
+              <input type="checkbox" ${allSelected ? "checked" : ""} onchange="toggleBuySelectAll(this.checked)" class="w-4 h-4 accent-[#111111]" />
+              <span>Select All (${selectedCount}/${visibleOrders.length})</span>
+            </label>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onclick="toggleShowHiddenHistory()"
+                class="px-3 py-1.5 border border-[#E5E5E5] bg-white text-[11px] font-semibold uppercase tracking-wider hover:border-[#E11D74] transition"
+              >
+                ${adminState.showHiddenHistory ? "Hide Hidden" : `Show Hidden (${hiddenCount})`}
+              </button>
+
+              <button
+                type="button"
+                onclick="hideSelectedBuyOrders()"
+                ${selectedCount === 0 ? "disabled" : ""}
+                class="px-3.5 py-1.5 border border-[#111111] bg-white text-[#111111] text-[11px] font-semibold uppercase tracking-wider hover:bg-[#111111] hover:text-white transition disabled:opacity-40"
+              >
+                Hide Selected
+              </button>
+
+              <button
+                type="button"
+                onclick="deleteSelectedBuyOrders()"
+                ${selectedCount === 0 ? "disabled" : ""}
+                class="px-3.5 py-1.5 border border-[#B91C1C] bg-white text-[#B91C1C] text-[11px] font-bold uppercase tracking-wider hover:bg-[#B91C1C] hover:text-white transition disabled:opacity-40"
+              >
+                Delete Selected
+              </button>
+            </div>
+          </div>
+
+          ${
+            visibleOrders.length === 0
+              ? `<div class="border border-[#E5E5E5] p-14 text-center text-xs text-[#6B7280]">
+                  Aucune commande livrée ou retournée dans l'historique.
+                </div>`
+              : `<div class="space-y-4">
+                  ${visibleOrders
+                    .map((ord) => {
+                      const wilayaLabel = WILAYAS_MAP[ord.wilayaCode] || ord.wilayaCode;
+                      const stage = getOrderStage(ord);
+                      const isDelivered = stage === "delivered";
+                      const isSelected = adminState.selectedBuyIds.includes(ord.id);
+
+                      return `
+                        <div class="border ${isSelected ? "border-[#111111]" : "border-[#E5E5E5]"} p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-5 ${ord.hiddenInHistory ? "opacity-60" : ""}">
+                          <div class="flex items-start gap-3.5 flex-1">
+                            <input
+                              type="checkbox"
+                              data-key="${ord.firebaseKey || ""}"
+                              data-order-id="${ord.id}"
+                              ${isSelected ? "checked" : ""}
+                              onchange="toggleBuySelection('${ord.id}')"
+                              class="w-4 h-4 mt-1 accent-[#111111] shrink-0 cursor-pointer"
+                            />
+                            <div class="space-y-2 flex-1 min-w-0">
+                              <div class="flex flex-wrap items-center gap-2.5">
+                                <span class="bg-[#E11D74] hover:bg-[#BE185D] text-white text-xs font-bold px-2.5 py-0.5">${ord.id}</span>
+                                <span class="font-bold text-sm">${ord.firstName} ${ord.lastName}</span>
+                                <span class="text-xs text-[#6B7280]">${wilayaLabel} (${ord.baladiya})</span>
+                                <span class="text-xs font-semibold" dir="ltr">• ${ord.phone}</span>
+                                ${ord.hiddenInHistory ? `<span class="text-[10px] uppercase px-2 py-0.5 bg-[#F5F4F0] border border-[#E5E5E5]">Hidden</span>` : ""}
+                              </div>
+
+                              <div class="bg-[#FAFAFA] border border-[#E5E5E5] p-3 text-xs space-y-2">
+                                <div class="divide-y divide-[#E5E5E5]">
+                                  ${(ord.items || [])
+                                    .map((i) => {
+                                      const pMatch = adminState.products.find((p) => p.id === i.productId);
+                                      const thumb = pMatch && pMatch.images && pMatch.images[0] ? pMatch.images[0] : "../images/prod-rouge-mat.jpg";
+                                      return `
+                                        <div class="py-1.5 first:pt-0 flex items-center gap-2.5">
+                                          <img src="${thumb}" alt="${i.titleFr}" class="w-9 h-11 object-cover bg-[#F5F4F0] border border-[#E5E5E5] shrink-0" />
+                                          <div class="flex-1 min-w-0">
+                                            <div class="font-semibold text-[#111111] truncate">${i.titleFr}</div>
+                                            <div class="text-[11px] text-[#6B7280]">${i.colorName} / ${i.size} × ${i.qty}</div>
+                                          </div>
+                                          <span class="font-semibold whitespace-nowrap">${formatDA((i.price || 0) * (i.qty || 1))}</span>
+                                        </div>
+                                      `;
+                                    })
+                                    .join("")}
+                                </div>
+                                <div class="pt-1.5 border-t border-[#E5E5E5] flex justify-between font-bold text-[#111111]">
+                                  <span>Total COD</span>
+                                  <span>${formatDA(ord.totalPrice)}</span>
+                                </div>
+                              </div>
+
+                              <div class="pt-1 flex flex-wrap items-center gap-2.5">
+                                <span class="text-[11px] font-bold uppercase px-2.5 py-1 ${
+                                  isDelivered ? "bg-[#15803D] text-white" : "bg-[#B91C1C] text-white"
+                                }">
+                                  ${isDelivered ? "Delivered" : "Returned"}
+                                </span>
+                                ${
+                                  ord.buyerReceived
+                                    ? `<span class="text-xs font-semibold text-[#15803D]">☑ ${t("receivedByBuyerLabel")}</span>`
+                                    : ""
+                                }
+                              </div>
+                            </div>
+                          </div>
+
+                          <div class="flex items-center gap-2.5">
+                            ${
+                              !isDelivered
+                                ? `<button onclick="markDeliveryOutcome('${ord.id}', 'Delivered')" class="px-4 py-2.5 text-xs font-bold uppercase tracking-wider border border-[#15803D] text-[#15803D] hover:bg-[#15803D] hover:text-white transition">✓ ${t("markReceivedBtn")}</button>`
+                                : `<button onclick="markDeliveryOutcome('${ord.id}', 'Returned')" class="px-4 py-2.5 text-xs font-bold uppercase tracking-wider border border-[#B91C1C] text-[#B91C1C] hover:bg-[#B91C1C] hover:text-white transition">✕ ${t("markRejectedBtn")}</button>`
+                            }
+                          </div>
+                        </div>
+                      `;
+                    })
+                    .join("")}
+                </div>`
+          }
+        </div>
+      `;
+    }
+
+    function toggleBuySelectAll(checked) {
+      const visible = adminState.orders.filter((o) => {
+        const st = getOrderStage(o);
+        return (st === "delivered" || st === "returned") && (adminState.showHiddenHistory || !o.hiddenInHistory);
+      });
+      adminState.selectedBuyIds = checked ? visible.map((o) => o.id) : [];
+      renderAdminViewport();
+    }
+
+    function toggleBuySelection(orderId) {
+      const idx = adminState.selectedBuyIds.indexOf(orderId);
+      if (idx === -1) adminState.selectedBuyIds.push(orderId);
+      else adminState.selectedBuyIds.splice(idx, 1);
+      renderAdminViewport();
+    }
+
+    function toggleShowHiddenHistory() {
+      adminState.showHiddenHistory = !adminState.showHiddenHistory;
+      syncAdminShell();
+      renderAdminViewport();
+    }
+
+    function hideSelectedBuyOrders() {
+      if (adminState.selectedBuyIds.length === 0) return;
+      pushUndoSnapshot(`Masquer ${adminState.selectedBuyIds.length} commande(s)`);
+      const selectedSet = new Set(adminState.selectedBuyIds);
+      const rtdb = getFirebaseDb();
+      adminState.orders.forEach((o) => {
+        if (selectedSet.has(o.id)) {
+          o.hiddenInHistory = !o.hiddenInHistory;
+          if (rtdb && o.firebaseKey) {
+            rtdb.ref(`stores/veloura/orders/${o.firebaseKey}/hiddenInHistory`).set(o.hiddenInHistory).catch(() => {});
+          }
+        }
+      });
+      adminState.selectedBuyIds = [];
+      try { localStorage.setItem(KEYS.ORDERS, JSON.stringify(adminState.orders)); } catch {}
+      writeStorage(KEYS.ORDERS, adminState.orders);
+      syncAdminShell();
+      renderAdminViewport();
+      showToast("Historique mis à jour", false, true);
+    }
+
+    function deleteSelectedBuyOrders() {
+      if (adminState.selectedBuyIds.length === 0) return;
+      const count = adminState.selectedBuyIds.length;
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b border-[#E5E5E5] pb-3">
+            <h3 class="text-xs sm:text-sm font-bold uppercase tracking-widest text-[#B91C1C]">CONFIRMER LA SUPPRESSION</h3>
+            <button type="button" onclick="closeModal()" class="w-8 h-8 border border-[#E5E5E5] flex items-center justify-center text-sm">✕</button>
+          </div>
+          <p class="text-xs text-[#111111] font-medium">Supprimer définitivement ${count} commande(s) sélectionnée(s) ?</p>
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button type="button" onclick="closeModal()" class="py-2.5 border border-[#E5E5E5] text-xs font-bold uppercase tracking-wider hover:border-[#E11D74] transition">
+              ANNULER
+            </button>
+            <button type="button" onclick="confirmDeleteSelectedBuyOrders()" class="py-2.5 bg-[#B91C1C] text-white text-xs font-bold uppercase tracking-wider hover:opacity-90 transition">
+              CONFIRMER LA SUPPRESSION
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    async function confirmDeleteSelectedBuyOrders() {
+      if (adminState.selectedBuyIds.length === 0) {
+        closeModal();
+        return;
+      }
+      const selectedSet = new Set(adminState.selectedBuyIds);
+      const victims = adminState.orders.filter((o) => selectedSet.has(o.id));
+      pushUndoSnapshot(`Suppression ${victims.length} commande(s)`);
+
+      // Remove immediately from local memory & localStorage
+      adminState.orders = adminState.orders.filter((o) => !selectedSet.has(o.id));
+      adminState.selectedBuyIds = [];
+      try { localStorage.setItem(KEYS.ORDERS, JSON.stringify(adminState.orders)); } catch {}
+      closeModal();
+      syncAdminShell();
+      renderAdminViewport();
+
+      // Remove exact Firebase keys + sync remaining orders
+      const rtdb = getFirebaseDb();
+      if (rtdb) {
+        for (const o of victims) {
+          if (o.firebaseKey) {
+            await rtdb.ref(`stores/veloura/orders/${o.firebaseKey}`).remove().catch(() => {});
+          }
+          if (o.id && o.id !== o.firebaseKey) {
+            await rtdb.ref(`stores/veloura/orders/${o.id}`).remove().catch(() => {});
+          }
+        }
+        await rtdb.ref("stores/veloura/orders").set(adminState.orders).catch(() => {});
+      }
+
+      showToast("Commandes supprimées avec succès", false, true);
+    }
+
+    function toggleBuyerReceiptCheck(orderId) {
+      const ord = adminState.orders.find((o) => o.id === orderId);
+      if (!ord) return;
+      pushUndoSnapshot(`Réception ${ord.id}`);
+      ord.buyerReceived = !ord.buyerReceived;
+      if (ord.buyerReceived) ord.status = "Delivered";
+      writeStorage(KEYS.ORDERS, adminState.orders);
+      syncAdminShell();
+      renderAdminViewport();
+      showToast(`Statut de ${ord.id} mis à jour`, false, true);
+    }
+
+    function markDeliveryOutcome(orderId, outcome) {
+      const ord = adminState.orders.find((o) => o.id === orderId);
+      if (!ord) return;
+      pushUndoSnapshot(`${outcome === "Delivered" ? "Reçu" : "Rejeté"} ${ord.id}`);
+
+      if (outcome === "Returned" && ord.status !== "Returned") {
+        // Restore returned stock pieces & flag phone number on blacklist
+        (ord.items || []).forEach((it) => {
+          const prod = adminState.products.find((p) => p.id === it.productId);
+          if (prod) {
+            const key = `${it.colorName}|${it.size}`;
+            prod.variants[key] = (prod.variants[key] || 0) + Number(it.qty || 1);
+          }
+        });
+        ord.buyerReceived = false;
+        ord.stockDeducted = false;
+        writeStorage(KEYS.PRODUCTS, adminState.products);
+        showToast(`Colis ${ord.id} rejeté — Stock restauré & numéro ajouté à la Blacklist`, true, true);
+      } else if (outcome === "Delivered") {
+        ord.buyerReceived = true;
+        showToast(`Colis ${ord.id} marqué Reçu & ajouté au bénéfice net ✓`, false, true);
+      }
+
+      ord.status = outcome;
+      writeStorage(KEYS.ORDERS, adminState.orders);
+      syncAdminShell();
+      renderAdminViewport();
+    }
+
+    /*************************************************************************
+     * 8. SCREEN 4: PRODUCT INVENTORY (+ Add New Product & Edit Product + Photo Upload)
+     *************************************************************************/
+    function renderProductInventory() {
+      try {
+        let migratedAny = false;
+        const safeProducts = (Array.isArray(adminState.products) ? adminState.products : []).map((rawProd) => {
+          const p = rawProd && typeof rawProd === "object" ? rawProd : {};
+          if (!p.variantType || !Array.isArray(p.colors)) migratedAny = true;
+          return normalizeAdminProduct(p);
+        });
+        adminState.products = safeProducts;
+        if (migratedAny) {
+          try { writeStorage(KEYS.PRODUCTS, safeProducts); } catch {}
+        }
+
+        return `
+        <div class="animate-view max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E5E5] pb-4">
+            <div>
+              <h1 class="text-lg font-bold uppercase tracking-widest">${t("tabProdInv")} (${safeProducts.length})</h1>
+              <p class="text-xs text-[#6B7280] mt-0.5">Gestion des produits beauté, prix, coûts COGS, photos et variantes (teintes &amp; ml)</p>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button onclick="openProductFormModal(null)" class="px-5 py-2.5 bg-[#E11D74] hover:bg-[#BE185D] text-white text-xs font-bold uppercase tracking-wider hover:opacity-85 transition">
+                ${t("addNewProdBtn")}
+              </button>
+              <button type="button" onclick="setActiveTab('hub')" aria-label="Close" class="w-9 h-9 border border-[#E5E5E5] flex items-center justify-center text-sm hover:border-[#E11D74] transition">✕</button>
+            </div>
+          </div>
+
+          <div class="space-y-3.5">
+            ${safeProducts
+              .map((prod) => {
+                const totalStock = getProductTotalStock(prod);
+                return `
+                  <div class="border border-[#E5E5E5] p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="flex items-start sm:items-center gap-4">
+                      <img
+                        src="${escapeHtml((Array.isArray(prod.images) && prod.images[0]) || "../images/prod-rouge-mat.jpg")}"
+                        alt="${prod.titleFr}"
+                        class="w-16 h-20 object-cover bg-[#F5F4F0] border border-[#E5E5E5] shrink-0"
+                      />
+                      <div class="space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <h3 class="text-sm font-bold">${prod.titleFr}</h3>
+                          <span class="text-[10px] font-semibold uppercase px-2 py-0.5 bg-[#F5F4F0] border border-[#E5E5E5]">${prod.category}</span>
+                          ${prod.tag ? `<span class="text-[10px] font-bold uppercase px-2 py-0.5 bg-[#E11D74] hover:bg-[#BE185D] text-white">${prod.tag}</span>` : ""}
+                        </div>
+                        <div class="text-xs text-[#6B7280]">${prod.titleAr}</div>
+                        <div class="text-xs pt-0.5 flex flex-wrap gap-3">
+                          <span>Prix: <strong class="text-[#111111]">${formatDA(prod.price)}</strong></span>
+                          ${prod.oldPrice ? `<span class="line-through text-[#6B7280]">${formatDA(prod.oldPrice)}</span>` : ""}
+                          <span class="text-[#6B7280]">COGS: ${formatDA(prod.costPrice)}</span>
+                        </div>
+                        <div class="space-y-1.5 pt-1.5">
+                          ${(() => {
+                            const vType = inferVariantType(prod);
+                            if (vType === "simple") {
+                              return `<div class="text-[11px] font-semibold text-[#111111]"><span class="px-2 py-0.5 bg-[#FDF2F8] border border-[#E11D74]/30 text-[#E11D74]">Stock total: ${totalStock} pcs</span></div>`;
+                            }
+                            if (vType === "ml_only") {
+                              const stdMap = (prod.stockByColorAndSize && prod.stockByColorAndSize.Standard) || {};
+                              return `<div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+                                ${(prod.sizes || ["30 ml"]).map((ml) => {
+                                  const q = Number(stdMap[ml] ?? prod.variants[`Standard|${ml}`] ?? 0);
+                                  return `<span class="px-2 py-0.5 border ${q > 0 ? "border-[#E5E5E5] bg-[#FAFAFA] text-[#111111]" : "border-[#B91C1C]/40 text-[#B91C1C]"}">${escapeHtml(ml)}: <strong>${q} pcs</strong></span>`;
+                                }).join("")}
+                              </div>`;
+                            }
+                            if (vType === "shades_and_ml") {
+                              const mls = prod.sizes || ["30 ml"];
+                              return (prod.colors || []).map((c) => {
+                                const szMap = (prod.stockByColorAndSize && prod.stockByColorAndSize[c.nameFr]) || {};
+                                return `
+                                  <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+                                    <span class="inline-flex items-center gap-1 font-semibold px-1.5 py-0.5 bg-[#F5F4F0] border border-[#E5E5E5]">
+                                      <span class="w-2.5 h-2.5 rounded-full border border-[#D4D4D4]" style="background-color:${c.hex}"></span>
+                                      <span>${escapeHtml(c.nameFr)}</span>
+                                    </span>
+                                    ${mls.map((ml) => {
+                                      const q = Number(szMap[ml] ?? prod.variants[`${c.nameFr}|${ml}`] ?? 0);
+                                      return `<span class="px-1.5 py-0.5 border ${q > 0 ? "border-[#E5E5E5] bg-[#FAFAFA]" : "border-[#B91C1C]/40 text-[#B91C1C]"}">${escapeHtml(ml)}: <strong>${q}</strong></span>`;
+                                    }).join("")}
+                                  </div>
+                                `;
+                              }).join("");
+                            }
+                            // shades_only
+                            return `<div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+                              ${(prod.colors || []).map((c) => {
+                                const szMap = (prod.stockByColorAndSize && prod.stockByColorAndSize[c.nameFr]) || {};
+                                const q = Number(szMap.Standard ?? prod.variants[`${c.nameFr}|Standard`] ?? 0);
+                                return `
+                                  <span class="inline-flex items-center gap-1.5 font-semibold px-2 py-0.5 bg-[#F9F8F6] border ${q > 0 ? "border-[#E5E5E5] text-[#111111]" : "border-[#B91C1C]/40 text-[#B91C1C]"}">
+                                    <span class="w-2.5 h-2.5 rounded-full border border-[#D4D4D4]" style="background-color:${c.hex}"></span>
+                                    <span>${escapeHtml(c.nameFr)} — <strong>${q} pcs</strong></span>
+                                  </span>
+                                `;
+                              }).join("")}
+                            </div>`;
+                          })()}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center justify-between md:justify-end gap-3 pt-3 md:pt-0 border-t md:border-t-0 border-[#E5E5E5]">
+                      <span class="px-3 py-1.5 text-xs font-bold ${
+                        totalStock > 0 ? "bg-[#F5F4F0] text-[#111111]" : "bg-[#B91C1C] text-white"
+                      }">
+                        ${totalStock} pièces
+                      </span>
+                      <button onclick="openProductFormModal('${prod.id}')" class="px-4 py-2 border border-[#111111] text-xs font-semibold uppercase tracking-wider hover:bg-[#111111] hover:text-white transition">
+                        ${t("editProdBtn")}
+                      </button>
+                      <button onclick="deleteProduct('${prod.id}')" aria-label="Delete" class="px-3 py-2 border border-[#E5E5E5] text-[#B91C1C] text-xs font-semibold hover:border-[#B91C1C] transition">
+                        ✕
+                      </button>
+                    </div>
+                  </div>
+                `;
+              })
+              .join("")}
+          </div>
+        </div>
+      `;
+      } catch (err) {
+        console.error("Inventory render error:", err);
+        return `<div class="max-w-3xl mx-auto px-4 py-12 text-center space-y-3">
+          <p class="text-sm font-bold text-[#B91C1C]">Erreur lors du chargement de l'inventaire.</p>
+          <button type="button" onclick="setActiveTab('hub')" class="px-4 py-2 bg-[#E11D74] text-white text-xs font-bold uppercase">Retour</button>
+        </div>`;
+      }
+    }
+
+    let modalImagesBuffer = [];
+
+    function handleLocalImageFiles(event) {
+      const files = Array.from(event.target.files || []);
+      files.forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          modalImagesBuffer.push(ev.target.result);
+          refreshModalPhotoThumbs();
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function addPresetStudioImage(url) {
+      if (!url) return;
+      modalImagesBuffer.push(url);
+      refreshModalPhotoThumbs();
+    }
+
+    function refreshModalPhotoThumbs() {
+      const box = document.getElementById("modal-photo-thumbs");
+      if (!box) return;
+      box.innerHTML = modalImagesBuffer
+        .map(
+          (src, idx) => `
+          <div class="relative w-16 h-20 border border-[#E5E5E5] bg-[#F5F4F0]">
+            <img src="${src}" class="w-full h-full object-cover" />
+            <button type="button" onclick="modalImagesBuffer.splice(${idx},1); refreshModalPhotoThumbs();" class="absolute top-0 end-0 bg-[#E11D74] hover:bg-[#BE185D] text-white text-[10px] px-1.5">✕</button>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    const PRESET_COLOR_SWATCHES = [
+      { nameFr: "Rosewood 01", nameAr: "خشب الورد 01", hex: "#E11D74" },
+      { nameFr: "Velvet Nude 02", nameAr: "نيود مخملي 02", hex: "#C68B77" },
+      { nameFr: "Berry Noir 03", nameAr: "توتي داكن 03", hex: "#7B2446" },
+      { nameFr: "Rouge Rubis 04", nameAr: "أحمر ياقوتي 04", hex: "#9E1B32" },
+      { nameFr: "Ivory 01", nameAr: "عاجي 01", hex: "#F3D9C6" },
+      { nameFr: "Warm Honey 02", nameAr: "عسلي دافئ 02", hex: "#E2B89B" },
+      { nameFr: "Caramel Doré 03", nameAr: "كراميل ذهبي 03", hex: "#C9946E" },
+      { nameFr: "Rose Quartz 01", nameAr: "روز كوارتز 01", hex: "#D88C9A" },
+      { nameFr: "Noir Carbone 01", nameAr: "أسود فاحم 01", hex: "#111111" },
+      { nameFr: "Pétale Rose 01", nameAr: "بتلة وردية 01", hex: "#EC4899" }
+    ];
+
+    const QUICK_ML_CHIPS = ["15 ml", "20 ml", "30 ml", "40 ml", "50 ml", "100 ml"];
+
+    let modalVariantType = "shades_only";
+    let modalColorRows = [];
+    let modalMlVolumes = ["30 ml", "50 ml"];
+    let modalMlStock = { "30 ml": 14, "50 ml": 10 };
+    let modalSimpleStock = 20;
+
+    function changeModalVariantType(nextType) {
+      modalVariantType = nextType;
+      if ((nextType === "shades_only" || nextType === "shades_and_ml") && modalColorRows.length === 0) {
+        modalColorRows = [{ nameFr: "Rosewood 01", nameAr: "خشب الورد 01", hex: "#E11D74", image: modalImagesBuffer[0] || "../images/prod-rouge-mat.jpg", stock: 15, mlStock: { "30 ml": 12, "50 ml": 8 } }];
+      }
+      if ((nextType === "ml_only" || nextType === "shades_and_ml") && modalMlVolumes.length === 0) {
+        modalMlVolumes = ["30 ml", "50 ml"];
+      }
+      renderVariantBuilder();
+    }
+
+    function toggleMlChipInModal(mlLabel) {
+      const idx = modalMlVolumes.indexOf(mlLabel);
+      if (idx !== -1) {
+        if (modalMlVolumes.length > 1) modalMlVolumes.splice(idx, 1);
+      } else {
+        modalMlVolumes.push(mlLabel);
+        if (modalMlStock[mlLabel] === undefined) modalMlStock[mlLabel] = 12;
+        modalColorRows.forEach((r) => {
+          if (!r.mlStock) r.mlStock = {};
+          if (r.mlStock[mlLabel] === undefined) r.mlStock[mlLabel] = 10;
+        });
+      }
+      renderVariantBuilder();
+    }
+
+    function addCustomMlToModal() {
+      const inp = document.getElementById("pf-custom-ml-input");
+      const val = (inp && inp.value.trim()) || "";
+      if (!val) return;
+      if (!modalMlVolumes.includes(val)) {
+        modalMlVolumes.push(val);
+        modalMlStock[val] = 12;
+        modalColorRows.forEach((r) => {
+          if (!r.mlStock) r.mlStock = {};
+          r.mlStock[val] = 10;
+        });
+      }
+      inp.value = "";
+      renderVariantBuilder();
+    }
+
+    function updateModalOverallStockBadge() {
+      const totalEl = document.getElementById("modal-overall-stock-badge");
+      if (!totalEl) return;
+      let overall = 0;
+      if (modalVariantType === "simple") {
+        overall = Number(modalSimpleStock || 0);
+      } else if (modalVariantType === "ml_only") {
+        overall = modalMlVolumes.reduce((s, ml) => s + Number(modalMlStock[ml] || 0), 0);
+      } else if (modalVariantType === "shades_and_ml") {
+        overall = modalColorRows.reduce((s, r) => s + modalMlVolumes.reduce((ms, ml) => ms + Number((r.mlStock && r.mlStock[ml]) || 0), 0), 0);
+      } else {
+        overall = modalColorRows.reduce((s, r) => s + Number(r.stock || 0), 0);
+      }
+      totalEl.textContent = `Total Stock: ${overall} pcs`;
+    }
+
+    function renderVariantBuilder() {
+      const wrap = document.getElementById("modal-variant-builder-wrap");
+      if (!wrap) return;
+
+      if (modalVariantType === "simple") {
+        wrap.innerHTML = `
+          <div class="border border-[#E5E5E5] bg-white p-4 flex items-center justify-between gap-4">
+            <div>
+              <div class="text-xs font-bold text-[#111111]">Produit unique (sans teinte ni contenance)</div>
+              <div class="text-[11px] text-[#6B7280]">Ex: Pinceaux, Éponges, Coffrets cadeaux</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-semibold">Stock total (pcs):</label>
+              <input type="number" min="0" value="${modalSimpleStock}" oninput="modalSimpleStock=Math.max(0, Number(this.value||0)); updateModalOverallStockBadge();" class="w-24 border border-[#E5E5E5] px-3 py-2 text-xs font-bold text-center" />
+            </div>
+          </div>
+        `;
+        updateModalOverallStockBadge();
+        return;
+      }
+
+      const mlChipsHtml = (modalVariantType === "ml_only" || modalVariantType === "shades_and_ml") ? `
+        <div class="space-y-2 border-b border-[#E5E5E5] pb-3">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Contenances (ml / g)</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${QUICK_ML_CHIPS.map((ml) => {
+              const active = modalMlVolumes.includes(ml);
+              return `<button type="button" onclick="toggleMlChipInModal('${ml}')" class="px-2.5 py-1 text-[11px] font-semibold border transition ${active ? "bg-[#E11D74] text-white border-[#E11D74]" : "bg-white text-[#111111] border-[#E5E5E5] hover:border-[#E11D74]"}">${ml}</button>`;
+            }).join("")}
+            ${modalMlVolumes.filter((m) => !QUICK_ML_CHIPS.includes(m)).map((ml) => `
+              <button type="button" onclick="toggleMlChipInModal('${escapeHtml(ml)}')" class="px-2.5 py-1 text-[11px] font-semibold border bg-[#E11D74] text-white border-[#E11D74]">${escapeHtml(ml)} ✕</button>
+            `).join("")}
+          </div>
+          <div class="flex items-center gap-2 pt-1">
+            <input id="pf-custom-ml-input" type="text" placeholder="Autre contenance (ex: 75 ml, 18 g)..." class="flex-1 border border-[#E5E5E5] bg-white px-2.5 py-1.5 text-xs" />
+            <button type="button" onclick="addCustomMlToModal()" class="px-3 py-1.5 border border-[#111111] bg-white text-[10px] font-bold uppercase hover:bg-[#111111] hover:text-white transition">+ Ajouter ml/g</button>
+          </div>
+        </div>
+      ` : "";
+
+      if (modalVariantType === "ml_only") {
+        wrap.innerHTML = `
+          ${mlChipsHtml}
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-1">
+            ${modalMlVolumes.map((ml) => `
+              <div class="border border-[#E5E5E5] bg-white p-3 flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-[#111111]">${escapeHtml(ml)}</span>
+                <input type="number" min="0" value="${Number(modalMlStock[ml] || 0)}" oninput="modalMlStock['${escapeHtml(ml)}']=Math.max(0, Number(this.value||0)); updateModalOverallStockBadge();" class="w-20 border border-[#E5E5E5] px-2 py-1 text-xs font-bold text-center" />
+              </div>
+            `).join("")}
+          </div>
+        `;
+        updateModalOverallStockBadge();
+        return;
+      }
+
+      // shades_only or shades_and_ml
+      const shadesToolbar = `
+        <div class="space-y-2">
+          <div class="flex flex-wrap gap-1.5">
+            ${PRESET_COLOR_SWATCHES.map((sw) => `
+              <button type="button" onclick="togglePresetColorInModal('${sw.nameFr}', '${sw.nameAr}', '${sw.hex}')" class="inline-flex items-center gap-1.5 px-2 py-1 text-[10px] font-semibold border border-[#E5E5E5] bg-white hover:border-[#E11D74]">
+                <span class="w-2.5 h-2.5 rounded-full border border-[#D4D4D4]" style="background-color:${sw.hex}"></span>
+                <span>${sw.nameFr}</span>
+              </button>
+            `).join("")}
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="pf-custom-color-hex" type="color" value="#E11D74" class="w-8 h-8 border border-[#E5E5E5] bg-white p-0.5" />
+            <input id="pf-custom-color-name" type="text" placeholder="Nom de la teinte (ex: Rosewood 01)..." class="flex-1 border border-[#E5E5E5] bg-white px-2.5 py-1.5 text-xs" />
+            <button type="button" onclick="addCustomColorToModal()" class="px-3 py-1.5 border border-[#111111] bg-white text-[10px] font-bold uppercase hover:bg-[#111111] hover:text-white transition">+ Ajouter Teinte</button>
+          </div>
+        </div>
+      `;
+
+      const rowsHtml = modalColorRows.map((row, idx) => {
+        const cSub = modalVariantType === "shades_and_ml"
+          ? modalMlVolumes.reduce((s, ml) => s + Number((row.mlStock && row.mlStock[ml]) || 0), 0)
+          : Number(row.stock || 0);
+        return `
+          <div class="border border-[#E5E5E5] bg-white p-3 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <input type="color" value="${row.hex}" onchange="modalColorRows[${idx}].hex=this.value; renderVariantBuilder();" class="w-7 h-7 border border-[#E5E5E5] p-0.5 bg-white" />
+                <input type="text" value="${escapeHtml(row.nameFr)}" onchange="modalColorRows[${idx}].nameFr=this.value;" placeholder="Nom de teinte" class="border border-[#E5E5E5] px-2 py-1 text-xs font-semibold w-40" />
+                <span class="text-[11px] font-bold px-2 py-0.5 bg-[#F5F4F0] border border-[#E5E5E5]">${cSub} pcs</span>
+              </div>
+              <div class="flex items-center gap-2">
+                ${modalVariantType === "shades_only" ? `
+                  <label class="text-[10px] text-[#6B7280]">Stock (pcs):</label>
+                  <input type="number" min="0" value="${Number(row.stock || 0)}" oninput="modalColorRows[${idx}].stock=Math.max(0, Number(this.value||0)); updateModalOverallStockBadge();" class="w-20 border border-[#E5E5E5] px-2 py-1 text-xs font-bold text-center" />
+                ` : ""}
+                ${modalColorRows.length > 1 ? `<button type="button" onclick="modalColorRows.splice(${idx},1); renderVariantBuilder();" class="text-xs text-[#B91C1C] px-1.5">✕</button>` : ""}
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <img src="${row.image || "../images/prod-rouge-mat.jpg"}" class="w-10 h-12 object-cover bg-[#F5F4F0] border border-[#E5E5E5] shrink-0" />
+              <input type="text" value="${row.image || ""}" onchange="modalColorRows[${idx}].image=this.value; renderVariantBuilder();" placeholder="Photo URL ou ../images/..." class="flex-1 min-w-[140px] border border-[#E5E5E5] px-2.5 py-1.5 text-xs" />
+              <label class="px-2.5 py-1.5 border border-[#111111] text-[10px] font-semibold uppercase cursor-pointer hover:bg-[#111111] hover:text-white transition">
+                Upload Photo
+                <input type="file" accept="image/*" class="hidden" onchange="uploadColorPhoto(${idx}, event)" />
+              </label>
+            </div>
+
+            ${modalVariantType === "shades_and_ml" ? `
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                ${modalMlVolumes.map((ml) => `
+                  <div>
+                    <label class="block text-[10px] text-[#6B7280]">${escapeHtml(ml)}</label>
+                    <input type="number" min="0" value="${Number((row.mlStock && row.mlStock[ml]) || 0)}" oninput="if(!modalColorRows[${idx}].mlStock)modalColorRows[${idx}].mlStock={}; modalColorRows[${idx}].mlStock['${escapeHtml(ml)}']=Math.max(0, Number(this.value||0)); updateModalOverallStockBadge();" class="w-full border border-[#E5E5E5] px-2 py-1 text-xs font-bold text-center" />
+                  </div>
+                `).join("")}
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+
+      wrap.innerHTML = mlChipsHtml + shadesToolbar + `<div class="space-y-2.5 pt-2">${rowsHtml}</div>`;
+      updateModalOverallStockBadge();
+    }
+
+    function uploadColorPhoto(idx, event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        modalColorRows[idx].image = ev.target.result;
+        renderVariantBuilder();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function togglePresetColorInModal(nameFr, nameAr, hex) {
+      const existingIdx = modalColorRows.findIndex((r) => r.nameFr.toLowerCase() === nameFr.toLowerCase());
+      if (existingIdx !== -1) {
+        if (modalColorRows.length > 1) modalColorRows.splice(existingIdx, 1);
+      } else {
+        const mlStock = {};
+        modalMlVolumes.forEach((ml) => { mlStock[ml] = 10; });
+        modalColorRows.push({ nameFr, nameAr, hex, image: modalImagesBuffer[0] || "../images/prod-rouge-mat.jpg", stock: 15, mlStock });
+      }
+      renderVariantBuilder();
+    }
+
+    function addCustomColorToModal() {
+      const nameEl = document.getElementById("pf-custom-color-name");
+      const hexEl = document.getElementById("pf-custom-color-hex");
+      const name = (nameEl && nameEl.value.trim()) || "";
+      if (!name) return;
+      const mlStock = {};
+      modalMlVolumes.forEach((ml) => { mlStock[ml] = 10; });
+      modalColorRows.push({ nameFr: name, nameAr: name, hex: (hexEl && hexEl.value) || "#E11D74", image: modalImagesBuffer[0] || "../images/prod-rouge-mat.jpg", stock: 15, mlStock });
+      nameEl.value = "";
+      renderVariantBuilder();
+    }
+
+    function openProductFormModal(productId) {
+      const existing = productId ? normalizeAdminProduct(adminState.products.find((p) => p.id === productId)) : null;
+      modalImagesBuffer = existing && existing.images ? [...existing.images] : ["../images/prod-rouge-mat.jpg"];
+      modalVariantType = existing ? inferVariantType(existing) : "shades_only";
+
+      if (existing && (modalVariantType === "ml_only" || modalVariantType === "shades_and_ml")) {
+        modalMlVolumes = Array.isArray(existing.sizes) && existing.sizes.length ? [...existing.sizes] : ["30 ml"];
+      } else {
+        modalMlVolumes = ["30 ml", "50 ml"];
+      }
+
+      if (existing && modalVariantType === "simple") {
+        modalSimpleStock = getProductTotalStock(existing);
+      } else {
+        modalSimpleStock = 20;
+      }
+
+      if (existing && modalVariantType === "ml_only") {
+        const stdMap = (existing.stockByColorAndSize && existing.stockByColorAndSize.Standard) || {};
+        modalMlStock = {};
+        modalMlVolumes.forEach((ml) => {
+          modalMlStock[ml] = Number(stdMap[ml] ?? existing.variants[`Standard|${ml}`] ?? 0);
+        });
+      } else {
+        modalMlStock = { "30 ml": 14, "50 ml": 10 };
+      }
+
+      if (existing && existing.colors && existing.colors.length > 0) {
+        modalColorRows = existing.colors.map((c) => {
+          const szMap = (existing.stockByColorAndSize && existing.stockByColorAndSize[c.nameFr]) || {};
+          const mlStock = {};
+          modalMlVolumes.forEach((ml) => {
+            mlStock[ml] = Number(szMap[ml] ?? existing.variants[`${c.nameFr}|${ml}`] ?? 0);
+          });
+          return {
+            nameFr: c.nameFr,
+            nameAr: c.nameAr || c.nameFr,
+            hex: c.hex || "#E11D74",
+            image: (existing.colorImages && existing.colorImages[c.nameFr]) || c.image || modalImagesBuffer[0],
+            stock: Number(szMap.Standard ?? existing.variants[`${c.nameFr}|Standard`] ?? 12),
+            mlStock
+          };
+        });
+      } else {
+        modalColorRows = [{ nameFr: "Rosewood 01", nameAr: "خشب الورد 01", hex: "#E11D74", image: modalImagesBuffer[0], stock: 15, mlStock: { "30 ml": 12, "50 ml": 8 } }];
+      }
+
+      openModal(`
+        <form onsubmit="saveProductModal(event, '${productId || ""}')" class="space-y-4">
+          <div class="flex items-center justify-between border-b border-[#E5E5E5] pb-3">
+            <h3 class="text-sm font-bold uppercase tracking-widest">${existing ? "Modifier le Produit" : "Ajouter un Produit Beauté"}</h3>
+            <button type="button" onclick="closeModal()" aria-label="Close" class="w-8 h-8 border border-[#E5E5E5] flex items-center justify-center text-sm hover:border-[#E11D74] transition">✕</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold uppercase mb-1">Titre (Français) *</label>
+              <input id="pf-title-fr" type="text" required value="${existing ? escapeHtml(existing.titleFr) : ""}" placeholder="Ex: Rouge à Lèvres Velours Mat" class="w-full border border-[#E5E5E5] focus:border-[#E11D74] px-3 py-2 text-xs focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold uppercase mb-1">Titre (العربية) *</label>
+              <input id="pf-title-ar" type="text" required value="${existing ? escapeHtml(existing.titleAr) : ""}" placeholder="أحمر شفاه مخملي مطفي" class="w-full border border-[#E5E5E5] focus:border-[#E11D74] px-3 py-2 text-xs focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold uppercase mb-1">Catégorie</label>
+              <select id="pf-category" class="w-full border border-[#E5E5E5] px-2.5 py-2 text-xs bg-white">
+                ${["Teint", "Lèvres", "Yeux", "Coffrets"]
+                  .map((c) => `<option value="${c}" ${existing && existing.category === c ? "selected" : ""}>${c}</option>`)
+                  .join("")}
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold uppercase mb-1">Type de variantes / نوع المتغيرات</label>
+              <select id="pf-variant-type" onchange="changeModalVariantType(this.value)" class="w-full border border-[#E11D74]/50 px-2.5 py-2 text-xs font-semibold bg-white">
+                <option value="shades_only" ${modalVariantType === "shades_only" ? "selected" : ""}>Teintes / Couleurs uniquement</option>
+                <option value="ml_only" ${modalVariantType === "ml_only" ? "selected" : ""}>Contenance ml / g uniquement</option>
+                <option value="shades_and_ml" ${modalVariantType === "shades_and_ml" ? "selected" : ""}>Teintes + Contenance ml</option>
+                <option value="simple" ${modalVariantType === "simple" ? "selected" : ""}>Produit unique (sans variante)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold uppercase mb-1">Badge Éditorial</label>
+              <select id="pf-tag" class="w-full border border-[#E5E5E5] px-2.5 py-2 text-xs bg-white">
+                <option value="Nouveau" ${existing && (existing.tag === "Nouveau" || existing.tag === "NEW") ? "selected" : ""}>Nouveau</option>
+                <option value="Tendance" ${existing && (existing.tag === "Tendance" || existing.tag === "BESTSELLER") ? "selected" : ""}>Tendance</option>
+                <option value="" ${existing && !existing.tag ? "selected" : ""}>Aucun</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold uppercase mb-1">Prix de vente (DA) *</label>
+              <input id="pf-price" type="number" min="100" required value="${existing ? existing.price : 2400}" class="w-full border border-[#E5E5E5] px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold uppercase mb-1">Ancien Prix (Optionnel)</label>
+              <input id="pf-old-price" type="number" value="${existing && existing.oldPrice ? existing.oldPrice : ""}" placeholder="Ex: 3200" class="w-full border border-[#E5E5E5] px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold uppercase mb-1">Coût unitaire (DA) *</label>
+              <input id="pf-cost" type="number" min="0" required value="${existing ? existing.costPrice : 1200}" class="w-full border border-[#E5E5E5] px-3 py-2 text-xs" />
+            </div>
+          </div>
+
+          <!-- Cosmetics Variant & Stock Builder -->
+          <div class="bg-[#FAFAFA] border border-[#E5E5E5] p-3.5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-[11px] font-bold uppercase tracking-wider">Gestion des Variantes &amp; Stock</div>
+              <span id="modal-overall-stock-badge" class="text-[11px] font-bold px-2.5 py-0.5 bg-[#E11D74] text-white">Total Stock: 0 pcs</span>
+            </div>
+            <div id="modal-variant-builder-wrap" class="space-y-3"></div>
+          </div>
+
+          <div class="space-y-2">
+            <label class="block text-[11px] font-semibold uppercase">Photos Produit (Fichier local ou Image Studio)</label>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="file" accept="image/*" multiple onchange="handleLocalImageFiles(event)" class="text-xs" />
+              <select onchange="addPresetStudioImage(this.value); this.value='';" class="border border-[#E5E5E5] px-2.5 py-1.5 text-xs bg-white">
+                <option value="">+ Ajouter photo studio...</option>
+                ${STUDIO_PRESET_IMAGES.map((pr) => `<option value="${pr.url}">${pr.label}</option>`).join("")}
+              </select>
+            </div>
+            <div id="modal-photo-thumbs" class="flex flex-wrap gap-2 pt-1"></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold uppercase mb-1">Description (FR)</label>
+              <textarea id="pf-desc-fr" rows="2" class="w-full border border-[#E5E5E5] px-3 py-2 text-xs">${existing ? escapeHtml(existing.descFr) : ""}</textarea>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold uppercase mb-1">Description (AR)</label>
+              <textarea id="pf-desc-ar" rows="2" class="w-full border border-[#E5E5E5] px-3 py-2 text-xs">${existing ? escapeHtml(existing.descAr) : ""}</textarea>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 bg-[#E11D74] hover:bg-[#BE185D] text-white text-xs font-bold uppercase tracking-widest transition">
+            Enregistrer sur la Boutique
+          </button>
+        </form>
+      `);
+      refreshModalPhotoThumbs();
+      renderVariantBuilder();
+    }
+
+    function saveProductModal(e, productId) {
+      e.preventDefault();
+      const titleFr = document.getElementById("pf-title-fr").value.trim();
+      const titleAr = document.getElementById("pf-title-ar").value.trim();
+      const category = document.getElementById("pf-category").value;
+      const variantType = document.getElementById("pf-variant-type").value;
+      const tag = document.getElementById("pf-tag").value;
+      const price = Number(document.getElementById("pf-price").value);
+      const oldPriceRaw = document.getElementById("pf-old-price").value;
+      const oldPrice = oldPriceRaw ? Number(oldPriceRaw) : null;
+      const costPrice = Number(document.getElementById("pf-cost").value);
+      const descFr = document.getElementById("pf-desc-fr").value.trim();
+      const descAr = document.getElementById("pf-desc-ar").value.trim() || descFr;
+
+      let colorsArr = [];
+      let sizesArr = ["Standard"];
+      const colorImages = {};
+      const stockByColorAndSize = {};
+      const variants = {};
+      const colorImgsList = [];
+
+      if (variantType === "simple") {
+        const q = Math.max(0, Number(modalSimpleStock || 0));
+        stockByColorAndSize.Standard = { Standard: q };
+        variants["Standard|Standard"] = q;
+      } else if (variantType === "ml_only") {
+        sizesArr = modalMlVolumes.length ? [...modalMlVolumes] : ["30 ml"];
+        stockByColorAndSize.Standard = {};
+        sizesArr.forEach((ml) => {
+          const q = Math.max(0, Number(modalMlStock[ml] || 0));
+          stockByColorAndSize.Standard[ml] = q;
+          variants[`Standard|${ml}`] = q;
+        });
+      } else {
+        sizesArr = variantType === "shades_and_ml" ? (modalMlVolumes.length ? [...modalMlVolumes] : ["30 ml"]) : ["Standard"];
+        colorsArr = modalColorRows.map((r) => ({
+          nameFr: r.nameFr.trim() || "Teinte",
+          nameAr: (r.nameAr || r.nameFr).trim(),
+          hex: r.hex || "#E11D74",
+          image: r.image || modalImagesBuffer[0] || "../images/prod-rouge-mat.jpg"
+        }));
+        modalColorRows.forEach((r) => {
+          const cName = r.nameFr.trim() || "Teinte";
+          const cImg = r.image || modalImagesBuffer[0] || "../images/prod-rouge-mat.jpg";
+          colorImages[cName] = cImg;
+          if (!colorImgsList.includes(cImg)) colorImgsList.push(cImg);
+          stockByColorAndSize[cName] = {};
+          if (variantType === "shades_and_ml") {
+            sizesArr.forEach((ml) => {
+              const q = Math.max(0, Number((r.mlStock && r.mlStock[ml]) || 0));
+              stockByColorAndSize[cName][ml] = q;
+              variants[`${cName}|${ml}`] = q;
+            });
+          } else {
+            const q = Math.max(0, Number(r.stock || 0));
+            stockByColorAndSize[cName].Standard = q;
+            variants[`${cName}|Standard`] = q;
+          }
+        });
+      }
+
+      const finalImages = Array.from(new Set([...colorImgsList, ...modalImagesBuffer])).filter(Boolean);
+      pushUndoSnapshot(productId ? `Modification ${titleFr}` : `Ajout ${titleFr}`);
+
+      if (productId) {
+        const prod = adminState.products.find((p) => p.id === productId);
+        if (prod) {
+          prod.titleFr = titleFr;
+          prod.titleAr = titleAr;
+          prod.category = category;
+          prod.gender = "Women";
+          prod.productType = "makeup";
+          prod.variantType = variantType;
+          prod.sizes = sizesArr;
+          prod.tag = tag;
+          prod.price = price;
+          prod.oldPrice = oldPrice;
+          prod.costPrice = costPrice;
+          prod.images = finalImages;
+          prod.colorImages = colorImages;
+          prod.stockByColorAndSize = stockByColorAndSize;
+          prod.descFr = descFr;
+          prod.descAr = descAr;
+          prod.colors = colorsArr;
+          prod.variants = variants;
+        }
+      } else {
+        adminState.products.unshift({
+          id: "veloura-" + Date.now(),
+          titleFr,
+          titleAr,
+          category,
+          gender: "Women",
+          productType: "makeup",
+          variantType,
+          sizes: sizesArr,
+          tag,
+          costPrice,
+          price,
+          oldPrice,
+          images: finalImages,
+          colorImages,
+          stockByColorAndSize,
+          colors: colorsArr,
+          variants,
+          descFr,
+          descAr,
+          detailsFr: "• Formule cosmétique haute pigmentation\n• Testé dermatologiquement",
+          detailsAr: "• تركيبة تجميل غنية بالأصباغ\n• مختبر من قبل أطباء الجلدية"
+        });
+      }
+
+      writeStorage(KEYS.PRODUCTS, adminState.products);
+      syncAdminShell();
+      closeModal();
+      showToast("Catalogue synchronisé avec App 1 !", false, true);
+      renderAdminViewport();
+    }
+
+    function deleteProduct(productId) {
+      const idx = adminState.products.findIndex((p) => p.id === productId);
+      if (idx === -1) return;
+      const prod = adminState.products[idx];
+      pushUndoSnapshot(`Suppression ${prod.titleFr}`);
+      adminState.products.splice(idx, 1);
+      writeStorage(KEYS.PRODUCTS, adminState.products);
+      syncAdminShell();
+      renderAdminViewport();
+      showToast(`Produit "${prod.titleFr}" supprimé`, true, true);
+    }
+
+    /*************************************************************************
+     * 9. SCREEN 5: OUT OF STOCK PRODUCTS (+ Add Pieces Restock)
+     *************************************************************************/
+    function renderOutOfStockView() {
+      const zeroStockProducts = adminState.products.filter((p) => getProductTotalStock(p) === 0);
+
+      return `
+        <div class="animate-view max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+          <div class="flex items-center justify-between border-b border-[#E5E5E5] pb-4">
+            <div>
+              <h1 class="text-lg font-bold uppercase tracking-widest">${t("tabOutOfStock")} (${zeroStockProducts.length})</h1>
+              <p class="text-xs text-[#6B7280] mt-0.5">Articles à 0 pièce affichant "ÉPUISÉ" sur App 1</p>
+            </div>
+            <button type="button" onclick="setActiveTab('hub')" aria-label="Close" class="w-9 h-9 border border-[#E5E5E5] flex items-center justify-center text-sm hover:border-[#E11D74] transition">✕</button>
+          </div>
+
+          ${
+            zeroStockProducts.length === 0
+              ? `<div class="border border-[#E5E5E5] p-14 text-center text-xs text-[#6B7280]">
+                  Aucun produit en rupture totale de stock.
+                </div>`
+              : `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  ${zeroStockProducts
+                    .map((prod) => {
+                      const vType = inferVariantType(prod);
+                      return `
+                        <div class="border border-[#E5E5E5] p-5 flex flex-col justify-between gap-4">
+                          <div class="flex items-center gap-4">
+                            <img src="${prod.images[0]}" class="w-16 h-20 object-cover bg-[#F5F4F0]" />
+                            <div>
+                              <span class="text-[10px] font-bold uppercase px-2 py-0.5 bg-[#B91C1C] text-white">0 PIÈCES • ÉPUISÉ</span>
+                              <h3 class="text-sm font-bold mt-1.5">${prod.titleFr}</h3>
+                              <div class="text-xs text-[#6B7280]">${formatDA(prod.price)}</div>
+                            </div>
+                          </div>
+
+                          <div class="space-y-3 pt-3 border-t border-[#E5E5E5]">
+                            ${
+                              vType === "simple"
+                                ? `<div class="bg-[#FAFAFA] border border-[#E5E5E5] p-3 flex items-center justify-between gap-2">
+                                     <input id="rst-simple-${prod.id}" type="number" min="1" value="15" class="w-24 border border-[#E5E5E5] bg-white px-2 py-1 text-xs font-bold text-center" />
+                                     <button type="button" onclick="restockProductVariants('${prod.id}', 0)" class="px-3 py-1.5 bg-[#E11D74] hover:bg-[#BE185D] text-white text-[10px] font-bold uppercase tracking-wider">+ Réapprovisionner</button>
+                                   </div>`
+                                : vType === "ml_only"
+                                ? `<div class="bg-[#FAFAFA] border border-[#E5E5E5] p-3 space-y-2">
+                                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                       ${(prod.sizes || ["30 ml"]).map((ml, mIdx) => `
+                                         <div><label class="text-[10px]">+ ${escapeHtml(ml)}</label><input id="rst-ml-${prod.id}-${mIdx}" type="number" min="0" value="10" class="w-full border border-[#E5E5E5] bg-white px-2 py-1 text-xs font-bold text-center" /></div>
+                                       `).join("")}
+                                     </div>
+                                     <button type="button" onclick="restockProductVariants('${prod.id}', 0)" class="w-full py-1.5 bg-[#E11D74] hover:bg-[#BE185D] text-white text-[10px] font-bold uppercase tracking-wider">+ Réapprovisionner</button>
+                                   </div>`
+                                : (prod.colors || []).map((c, cIdx) => {
+                                    const cImg = (prod.colorImages && prod.colorImages[c.nameFr]) || c.image || prod.images[0];
+                                    const mls = vType === "shades_and_ml" ? (prod.sizes || ["30 ml"]) : ["Standard"];
+                                    return `
+                                      <div class="bg-[#FAFAFA] border border-[#E5E5E5] p-3 space-y-2">
+                                        <div class="flex items-center justify-between">
+                                          <div class="flex items-center gap-2 text-xs font-semibold">
+                                            <img src="${cImg}" class="w-6 h-8 object-cover bg-[#F5F4F0]" />
+                                            <span class="w-3 h-3 rounded-full border border-[#D4D4D4]" style="background-color:${c.hex}"></span>
+                                            <span>${c.nameFr}</span>
+                                          </div>
+                                          <button type="button" onclick="restockProductVariants('${prod.id}', ${cIdx})" class="px-3 py-1 bg-[#E11D74] hover:bg-[#BE185D] text-white text-[10px] font-bold uppercase tracking-wider">+ Restock</button>
+                                        </div>
+                                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                          ${mls.map((ml, mIdx) => `
+                                            <div><label class="text-[10px]">+ ${ml === "Standard" ? "Qté" : escapeHtml(ml)}</label><input id="rst-c-${prod.id}-${cIdx}-${mIdx}" type="number" min="0" value="10" class="w-full border border-[#E5E5E5] bg-white px-2 py-1 text-xs font-bold text-center" /></div>
+                                          `).join("")}
+                                        </div>
+                                      </div>
+                                    `;
+                                  }).join("")
+                            }
+                          </div>
+                        </div>
+                      `;
+                    })
+                    .join("")}
+                </div>`
+          }
+        </div>
+      `;
+    }
+
+    function restockProductVariants(prodId, colorIdx = 0) {
+      const prod = adminState.products.find((p) => p.id === prodId);
+      if (!prod) return;
+      const vType = inferVariantType(prod);
+      if (!prod.stockByColorAndSize) prod.stockByColorAndSize = {};
+      if (!prod.variants) prod.variants = {};
+
+      if (vType === "simple") {
+        const add = Number((document.getElementById(`rst-simple-${prodId}`) || {}).value || 0);
+        pushUndoSnapshot(`Réassort ${prod.titleFr}`);
+        const next = Number(prod.variants["Standard|Standard"] || 0) + add;
+        prod.variants["Standard|Standard"] = next;
+        prod.stockByColorAndSize.Standard = { Standard: next };
+      } else if (vType === "ml_only") {
+        pushUndoSnapshot(`Réassort ${prod.titleFr}`);
+        if (!prod.stockByColorAndSize.Standard) prod.stockByColorAndSize.Standard = {};
+        (prod.sizes || ["30 ml"]).forEach((ml, mIdx) => {
+          const add = Number((document.getElementById(`rst-ml-${prodId}-${mIdx}`) || {}).value || 0);
+          const next = Number(prod.variants[`Standard|${ml}`] || 0) + add;
+          prod.variants[`Standard|${ml}`] = next;
+          prod.stockByColorAndSize.Standard[ml] = next;
+        });
+      } else {
+        const colorObj = (prod.colors && prod.colors[colorIdx]) || prod.colors[0];
+        const cName = colorObj.nameFr;
+        pushUndoSnapshot(`Réassort ${prod.titleFr} (${cName})`);
+        if (!prod.stockByColorAndSize[cName]) prod.stockByColorAndSize[cName] = {};
+        const mls = vType === "shades_and_ml" ? (prod.sizes || ["30 ml"]) : ["Standard"];
+        mls.forEach((ml, mIdx) => {
+          const add = Number((document.getElementById(`rst-c-${prodId}-${colorIdx}-${mIdx}`) || {}).value || 0);
+          const next = Number(prod.variants[`${cName}|${ml}`] || 0) + add;
+          prod.variants[`${cName}|${ml}`] = next;
+          prod.stockByColorAndSize[cName][ml] = next;
+        });
+      }
+
+      writeStorage(KEYS.PRODUCTS, adminState.products);
+      syncAdminShell();
+      showToast(`Stock réapprovisionné pour ${prod.titleFr} !`, false, true);
+      renderAdminViewport();
+    }
+
+    /*************************************************************************
+     * 10. SCREEN 6: OWNER SETTINGS (WhatsApp, Phone, 6-Digit PIN, Delivery Fees)
+     *************************************************************************/
+    function renderSettingsView() {
+      const s = adminState.settings;
+      return `
+        <div class="animate-view max-w-xl mx-auto px-4 sm:px-6 py-8">
+          <form onsubmit="saveOwnerSettings(event)" class="border border-[#E5E5E5] p-6 sm:p-8 space-y-5">
+            <div class="flex items-center justify-between border-b border-[#E5E5E5] pb-3">
+              <div>
+                <h1 class="text-base font-bold uppercase tracking-widest">${t("tabSettings")}</h1>
+                <p class="text-xs text-[#6B7280] mt-1">Ces paramètres mettent à jour App 1 Storefront immédiatement.</p>
+              </div>
+              <button type="button" onclick="setActiveTab('hub')" aria-label="Close" class="w-9 h-9 border border-[#E5E5E5] flex items-center justify-center text-sm hover:border-[#E11D74] transition">✕</button>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold uppercase mb-1">Store Brand Name</label>
+              <input id="cfg-brand" type="text" required value="${s.brandName}" class="w-full border border-[#E5E5E5] focus:border-[#E11D74] px-3.5 py-2.5 text-xs focus:outline-none" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold uppercase mb-1">WhatsApp Orders Number (213...)</label>
+                <input id="cfg-wa" type="text" required value="${s.whatsappNumber || ''}" class="w-full border border-[#E5E5E5] focus:border-[#E11D74] px-3.5 py-2.5 text-xs focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold uppercase mb-1">Customer Service WhatsApp (supportPhone)</label>
+                <input id="cfg-support-phone" type="text" required value="${s.supportPhone || s.whatsappNumber || ''}" class="w-full border border-[#E5E5E5] focus:border-[#E11D74] px-3.5 py-2.5 text-xs focus:outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold uppercase mb-1">Customer Support Phone (Display)</label>
+              <input id="cfg-phone" type="text" required value="${s.contactPhone || ''}" class="w-full border border-[#E5E5E5] focus:border-[#E11D74] px-3.5 py-2.5 text-xs focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold uppercase mb-1">6-Digit Owner PIN</label>
+              <input id="cfg-pin" type="text" pattern="[0-9]{6}" maxlength="6" required value="${s.adminPin}" class="w-full border border-[#E5E5E5] focus:border-[#E11D74] px-3.5 py-2.5 text-xs font-mono tracking-[0.3em] focus:outline-none" />
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold uppercase mb-1">Base Stop Desk (DA)</label>
+                <input id="cfg-desk" type="number" min="0" required value="${s.stopDeskBaseFee}" class="w-full border border-[#E5E5E5] px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold uppercase mb-1">Base Home (DA)</label>
+                <input id="cfg-home" type="number" min="0" required value="${s.homeDeliveryBaseFee}" class="w-full border border-[#E5E5E5] px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold uppercase mb-1">Return Penalty (DA)</label>
+                <input id="cfg-penalty" type="number" min="0" required value="${s.returnPenaltyCost}" class="w-full border border-[#E5E5E5] px-3 py-2 text-xs" />
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-3.5 bg-[#E11D74] hover:bg-[#BE185D] text-white text-xs font-bold uppercase tracking-widest hover:opacity-90 transition">
+              ${t("saveSettingsBtn")}
+            </button>
+          </form>
+        </div>
+      `;
+    }
+
+    function saveOwnerSettings(e) {
+      e.preventDefault();
+      adminState.settings = {
+        brandName: document.getElementById("cfg-brand").value.trim() || "VELOURA",
+        whatsappNumber: document.getElementById("cfg-wa").value.trim(),
+        supportPhone: document.getElementById("cfg-support-phone").value.trim(),
+        contactPhone: document.getElementById("cfg-phone").value.trim(),
+        adminPin: document.getElementById("cfg-pin").value.trim(),
+        stopDeskBaseFee: Number(document.getElementById("cfg-desk").value),
+        homeDeliveryBaseFee: Number(document.getElementById("cfg-home").value),
+        returnPenaltyCost: Number(document.getElementById("cfg-penalty").value)
+      };
+      writeStorage(KEYS.SETTINGS, adminState.settings);
+      syncAdminShell();
+      showToast("Paramètres sauvegardés & synchronisés avec App 1 !");
+    }
+
+    /*************************************************************************
+     * 10B. PROMO CODES MANAGER (stores/veloura/promo_codes/)
+     *************************************************************************/
+    function renderPromoCodesView() {
+      const entries = Object.values(adminState.promoCodes || {});
+      return `
+        <div class="animate-view max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+          <div class="flex items-center justify-between border-b border-[#E5E5E5] pb-4">
+            <div>
+              <h1 class="text-lg font-bold uppercase tracking-widest">PROMO CODES (${entries.length})</h1>
+              <p class="text-xs text-[#6B7280] mt-0.5">Créez et gérez vos codes promotionnels synchronisés en temps réel.</p>
+            </div>
+            <button type="button" onclick="setActiveTab('hub')" aria-label="Close" class="w-9 h-9 border border-[#E5E5E5] flex items-center justify-center text-sm hover:border-[#E11D74] transition">✕</button>
+          </div>
+
+          <form onsubmit="event.preventDefault(); createPromoCode();" class="bg-[#FAFAFA] border border-[#E5E5E5] p-5 space-y-4">
+            <h2 class="text-xs font-bold uppercase tracking-widest">Nouveau Code Promo</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Code (ex: CODE10)</label>
+                <input id="promo-new-code" type="text" required placeholder="CODE10" class="w-full bg-white border border-[#E5E5E5] focus:border-[#E11D74] px-3 py-2 text-xs uppercase font-bold focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Type</label>
+                <select id="promo-new-type" class="w-full bg-white border border-[#E5E5E5] focus:border-[#E11D74] px-3 py-2 text-xs focus:outline-none">
+                  <option value="percent">Pourcentage (%)</option>
+                  <option value="fixed">Montant fixe (DA)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Valeur (% ou DA)</label>
+                <input id="promo-new-value" type="number" min="1" required placeholder="10" class="w-full bg-white border border-[#E5E5E5] focus:border-[#E11D74] px-3 py-2 text-xs focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Min. Commande (DA)</label>
+                <input id="promo-new-min" type="number" min="0" value="0" class="w-full bg-white border border-[#E5E5E5] focus:border-[#E11D74] px-3 py-2 text-xs focus:outline-none" />
+              </div>
+            </div>
+            <button type="submit" class="px-6 py-2.5 bg-[#E11D74] hover:bg-[#BE185D] text-white text-xs font-bold uppercase tracking-widest hover:opacity-90 transition">
+              + Créer Code Promo
+            </button>
+          </form>
+
+          <div class="divide-y divide-[#E5E5E5] border border-[#E5E5E5]">
+            ${
+              entries.length === 0
+                ? `<div class="p-10 text-center text-xs text-[#6B7280]">Aucun code promo créé.</div>`
+                : entries
+                    .map(
+                      (pc) => `
+                  <div class="p-4 flex flex-wrap items-center justify-between gap-3 bg-white">
+                    <div class="space-y-1">
+                      <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 bg-[#E11D74] hover:bg-[#BE185D] text-white text-xs font-bold tracking-wider">${pc.code}</span>
+                        <span class="text-xs font-semibold">${pc.discountType === "percent" ? `-${pc.discountValue}%` : `-${formatDA(pc.discountValue)}`}</span>
+                        <span class="text-[11px] px-2 py-0.5 border ${pc.active !== false ? "border-[#E11D74] text-[#E11D74]" : "border-[#E5E5E5] text-[#9CA3AF]"}">
+                          ${pc.active !== false ? "ACTIF" : "INACTIF"}
+                        </span>
+                      </div>
+                      <div class="text-[11px] text-[#6B7280]">
+                        Min: ${formatDA(pc.minOrder || 0)} • Utilisations: <strong>${Number(pc.usedCount || 0)}</strong>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <button type="button" onclick="togglePromoCode('${pc.code}')" class="px-3 py-1.5 border border-[#111111] text-xs font-semibold uppercase hover:bg-[#111111] hover:text-white transition">
+                        ${pc.active !== false ? "Désactiver" : "Activer"}
+                      </button>
+                      <button type="button" onclick="deletePromoCode('${pc.code}')" class="px-3 py-1.5 border border-[#E5E5E5] text-[#B91C1C] hover:border-[#B91C1C] text-xs font-semibold uppercase transition">
+                        Supprimer
+                      </button>
+                    </div>
+                  </div>
+                `
+                    )
+                    .join("")
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function createPromoCode() {
+      const codeEl = document.getElementById("promo-new-code");
+      const typeEl = document.getElementById("promo-new-type");
+      const valEl = document.getElementById("promo-new-value");
+      const minEl = document.getElementById("promo-new-min");
+      const code = String(codeEl.value || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+      const discountValue = Number(valEl.value || 0);
+      if (!code || discountValue <= 0) {
+        showToast("Code ou valeur invalide", true);
+        return;
+      }
+      if (!adminState.promoCodes) adminState.promoCodes = {};
+      adminState.promoCodes[code] = {
+        code,
+        discountType: typeEl.value,
+        discountValue,
+        minOrder: Math.max(0, Number(minEl.value || 0)),
+        active: true,
+        usedCount: 0
+      };
+      writeStorage(KEYS.PROMO_CODES, adminState.promoCodes);
+      syncAdminShell();
+      renderAdminViewport();
+      showToast(`Code ${code} créé !`);
+    }
+
+    function togglePromoCode(code) {
+      if (!adminState.promoCodes || !adminState.promoCodes[code]) return;
+      adminState.promoCodes[code].active = !(adminState.promoCodes[code].active !== false);
+      writeStorage(KEYS.PROMO_CODES, adminState.promoCodes);
+      renderAdminViewport();
+    }
+
+    function deletePromoCode(code) {
+      if (!adminState.promoCodes || !adminState.promoCodes[code]) return;
+      delete adminState.promoCodes[code];
+      writeStorage(KEYS.PROMO_CODES, adminState.promoCodes);
+      syncAdminShell();
+      renderAdminViewport();
+      showToast(`Code ${code} supprimé`);
+    }
+
+    /*************************************************************************
+     * 11. MAIN VIEWPORT ROUTER & INITIALIZATION
+     *************************************************************************/
+    function renderAdminViewport() {
+      const vp = document.getElementById("admin-viewport");
+      if (!adminState.unlocked) {
+        vp.innerHTML = renderPinLockScreen();
+        return;
+      }
+
+      switch (adminState.activeTab) {
+        case "commandeListe":
+          vp.innerHTML = renderCommandeListe();
+          break;
+        case "buyInventory":
+          vp.innerHTML = renderBuyInventory();
+          break;
+        case "productInventory":
+          vp.innerHTML = renderProductInventory();
+          break;
+        case "outOfStock":
+          vp.innerHTML = renderOutOfStockView();
+          break;
+        case "promoCodes":
+          vp.innerHTML = renderPromoCodesView();
+          break;
+        case "settings":
+          vp.innerHTML = renderSettingsView();
+          break;
+        default:
+          vp.innerHTML = renderAdminHub();
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      syncAdminShell();
+      renderAdminViewport();
+    });
+  </script>
+</body>
+</html>

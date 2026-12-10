@@ -1,0 +1,638 @@
+{
+  "settings": {
+    "id": 1,
+    "brand_name": "NOIR STUDIO",
+    "whatsapp_number": "213550123456",
+    "support_phone": "0550 12 34 56",
+    "owner_pin": "123456",
+    "return_penalty_da": 500,
+    "stop_desk_fee_da": 400,
+    "home_delivery_fee_da": 600,
+    "announcement_fr": "LIVRAISON 58 WILAYAS • PAIEMENT À LA LIVRAISON • NOUVELLE COLLECTION",
+    "announcement_ar": "توصيل لـ 58 ولاية • الدفع عند الاستلام • التشكيلة الجديدة",
+    "updated_at": "2026-12-05T14:34:28.032Z"
+  },
+  "products": [
+    {
+      "id": "prod-01",
+      "slug": "architectural-wool-blazer",
+      "name_fr": "Blazer Structuré Laine Vierge",
+      "name_ar": "بليزر صوف طبيعي بقصة معمارية",
+      "description_fr": "Coupe droite légèrement oversize avec épaulettes subtiles, revers crantés et doublure en viscose respirante.",
+      "description_ar": "قصة مستقيمة واسعة قليلاً مع أكتاف محددة وياقة كلاسيكية وبطانة ناعمة.",
+      "fabric_care_fr": "70% Laine Vierge, 30% Polyester recyclé. Nettoyage à sec uniquement.",
+      "fabric_care_ar": "70% صوف طبيعي، 30% بوليستر معاد تدويره. تنظيف جاف فقط.",
+      "gender": "women",
+      "category": "outerwear",
+      "price_da": 14500,
+      "sale_price_da": null,
+      "cogs_da": 6800,
+      "tags": [
+        "NEW",
+        "BESTSELLER"
+      ],
+      "images": [
+        "/images/blazer-black.svg",
+        "/images/hero-lookbook.jpg"
+      ],
+      "is_active": true,
+      "created_at": "2026-12-05T14:34:28.032Z",
+      "updated_at": "2026-12-05T14:34:28.032Z",
+      "variants": [
+        {
+          "id": "var-01-b-s",
+          "product_id": "prod-01",
+          "color_name_fr": "Noir Absolu",
+          "color_name_ar": "أسود داكن",
+          "color_hex": "#111111",
+          "size": "S",
+          "stock": 4
+        },
+        {
+          "id": "var-01-b-m",
+          "product_id": "prod-01",
+          "color_name_fr": "Noir Absolu",
+          "color_name_ar": "أسود داكن",
+          "color_hex": "#111111",
+          "size": "M",
+          "stock": 6
+        },
+        {
+          "id": "var-01-b-l",
+          "product_id": "prod-01",
+          "color_name_fr": "Noir Absolu",
+          "color_name_ar": "أسود داكن",
+          "color_hex": "#111111",
+          "size": "L",
+          "stock": 2
+        },
+        {
+          "id": "var-01-b-xl",
+          "product_id": "prod-01",
+          "color_name_fr": "Noir Absolu",
+          "color_name_ar": "أسود داكن",
+          "color_hex": "#111111",
+          "size": "XL",
+          "stock": 0
+        },
+        {
+          "id": "var-01-e-s",
+          "product_id": "prod-01",
+          "color_name_fr": "Écru Sable",
+          "color_name_ar": "رملي فاتح",
+          "color_hex": "#D6CFC2",
+          "size": "S",
+          "stock": 2
+        },
+        {
+          "id": "var-01-e-m",
+          "product_id": "prod-01",
+          "color_name_fr": "Écru Sable",
+          "color_name_ar": "رملي فاتح",
+          "color_hex": "#D6CFC2",
+          "size": "M",
+          "stock": 3
+        },
+        {
+          "id": "var-01-e-l",
+          "product_id": "prod-01",
+          "color_name_fr": "Écru Sable",
+          "color_name_ar": "رملي فاتح",
+          "color_hex": "#D6CFC2",
+          "size": "L",
+          "stock": 0
+        },
+        {
+          "id": "var-01-e-xl",
+          "product_id": "prod-01",
+          "color_name_fr": "Écru Sable",
+          "color_name_ar": "رملي فاتح",
+          "color_hex": "#D6CFC2",
+          "size": "XL",
+          "stock": 1
+        }
+      ]
+    },
+    {
+      "id": "prod-02",
+      "slug": "ivory-poplin-relaxed-shirt",
+      "name_fr": "Chemise Popeline Relaxed Ivoire",
+      "name_ar": "قميص بوبلين مريح بلون عاجي",
+      "description_fr": "Chemise boutonnée en popeline de coton peigné haute densité. Tombé fluide et poignets allongés.",
+      "description_ar": "قميص قطني فاخر عالي الكثافة بقصة مريحة وأكمام أنيقة.",
+      "fabric_care_fr": "100% Coton Égyptien Peigné. Lavage machine 30°C cycle délicat.",
+      "fabric_care_ar": "100% قطن مصري ممشط. غسيل آلي 30 درجة.",
+      "gender": "women",
+      "category": "tops",
+      "price_da": 6900,
+      "sale_price_da": 5400,
+      "cogs_da": 2400,
+      "tags": [
+        "BESTSELLER",
+        "ARCHIVE SALE"
+      ],
+      "images": [
+        "/images/poplin-ivory.jpg"
+      ],
+      "is_active": true,
+      "created_at": "2026-12-05T14:34:28.032Z",
+      "updated_at": "2026-12-05T14:34:28.032Z",
+      "variants": [
+        {
+          "id": "var-02-i-s",
+          "product_id": "prod-02",
+          "color_name_fr": "Ivoire",
+          "color_name_ar": "عاجي",
+          "color_hex": "#F3F0E6",
+          "size": "S",
+          "stock": 5
+        },
+        {
+          "id": "var-02-i-m",
+          "product_id": "prod-02",
+          "color_name_fr": "Ivoire",
+          "color_name_ar": "عاجي",
+          "color_hex": "#F3F0E6",
+          "size": "M",
+          "stock": 8
+        },
+        {
+          "id": "var-02-i-l",
+          "product_id": "prod-02",
+          "color_name_fr": "Ivoire",
+          "color_name_ar": "عاجي",
+          "color_hex": "#F3F0E6",
+          "size": "L",
+          "stock": 4
+        },
+        {
+          "id": "var-02-i-xl",
+          "product_id": "prod-02",
+          "color_name_fr": "Ivoire",
+          "color_name_ar": "عاجي",
+          "color_hex": "#F3F0E6",
+          "size": "XL",
+          "stock": 2
+        }
+      ]
+    },
+    {
+      "id": "prod-03",
+      "slug": "slate-pleated-wool-trousers",
+      "name_fr": "Pantalon Plissé Ardoise",
+      "name_ar": "سروال صوفي بطيات رمادي داكن",
+      "description_fr": "Pantalon à double pinces avec jambe large structurée et taille mi-haute. Élégance quotidienne sans effort.",
+      "description_ar": "سروال بكسرات مزدوجة وقصة واسعة مريحة لإطلالة يومية راقية.",
+      "fabric_care_fr": "65% Polyester, 32% Viscose, 3% Élasthanne. Lavage à froid.",
+      "fabric_care_ar": "65% بوليستر، 32% فيسكوز، 3% إيلاستين. غسيل بارد.",
+      "gender": "men",
+      "category": "trousers",
+      "price_da": 8200,
+      "sale_price_da": null,
+      "cogs_da": 3500,
+      "tags": [
+        "NEW",
+        "BACK IN STOCK"
+      ],
+      "images": [
+        "/images/trousers-slate.jpg"
+      ],
+      "is_active": true,
+      "created_at": "2026-12-05T14:34:28.032Z",
+      "updated_at": "2026-12-05T14:34:28.032Z",
+      "variants": [
+        {
+          "id": "var-03-s-s",
+          "product_id": "prod-03",
+          "color_name_fr": "Gris Ardoise",
+          "color_name_ar": "رمادي أردوازي",
+          "color_hex": "#4A4E54",
+          "size": "S",
+          "stock": 3
+        },
+        {
+          "id": "var-03-s-m",
+          "product_id": "prod-03",
+          "color_name_fr": "Gris Ardoise",
+          "color_name_ar": "رمادي أردوازي",
+          "color_hex": "#4A4E54",
+          "size": "M",
+          "stock": 5
+        },
+        {
+          "id": "var-03-s-l",
+          "product_id": "prod-03",
+          "color_name_fr": "Gris Ardoise",
+          "color_name_ar": "رمادي أردوازي",
+          "color_hex": "#4A4E54",
+          "size": "L",
+          "stock": 6
+        },
+        {
+          "id": "var-03-s-xl",
+          "product_id": "prod-03",
+          "color_name_fr": "Gris Ardoise",
+          "color_name_ar": "رمادي أردوازي",
+          "color_hex": "#4A4E54",
+          "size": "XL",
+          "stock": 3
+        },
+        {
+          "id": "var-03-b-s",
+          "product_id": "prod-03",
+          "color_name_fr": "Noir Encre",
+          "color_name_ar": "أسود حبري",
+          "color_hex": "#141414",
+          "size": "S",
+          "stock": 2
+        },
+        {
+          "id": "var-03-b-m",
+          "product_id": "prod-03",
+          "color_name_fr": "Noir Encre",
+          "color_name_ar": "أسود حبري",
+          "color_hex": "#141414",
+          "size": "M",
+          "stock": 4
+        },
+        {
+          "id": "var-03-b-l",
+          "product_id": "prod-03",
+          "color_name_fr": "Noir Encre",
+          "color_name_ar": "أسود حبري",
+          "color_hex": "#141414",
+          "size": "L",
+          "stock": 0
+        },
+        {
+          "id": "var-03-b-xl",
+          "product_id": "prod-03",
+          "color_name_fr": "Noir Encre",
+          "color_name_ar": "أسود حبري",
+          "color_hex": "#141414",
+          "size": "XL",
+          "stock": 2
+        }
+      ]
+    },
+    {
+      "id": "prod-04",
+      "slug": "espresso-rib-knit-midi-dress",
+      "name_fr": "Robe Midi Côtelée Espresso",
+      "name_ar": "فستان ميدي مضلع بلون إسبريسو",
+      "description_fr": "Maille fine sculptante à col montant subtil. Silhouette allongée pensée pour la superposition.",
+      "description_ar": "فستان محبوك ناعم بقصة محددة وياقة مرتفعة أنيقة.",
+      "fabric_care_fr": "80% Viscose Lenzing, 20% Nylon. Séchage à plat.",
+      "fabric_care_ar": "80% فيسكوز، 20% نايلون. تجفيف مسطح.",
+      "gender": "women",
+      "category": "dresses",
+      "price_da": 9400,
+      "sale_price_da": 7500,
+      "cogs_da": 3900,
+      "tags": [
+        "ARCHIVE SALE"
+      ],
+      "images": [
+        "/images/dress-espresso.svg"
+      ],
+      "is_active": true,
+      "created_at": "2026-12-05T14:34:28.032Z",
+      "updated_at": "2026-12-05T14:34:28.032Z",
+      "variants": [
+        {
+          "id": "var-04-e-s",
+          "product_id": "prod-04",
+          "color_name_fr": "Espresso",
+          "color_name_ar": "بني إسبريسو",
+          "color_hex": "#3B2820",
+          "size": "S",
+          "stock": 3
+        },
+        {
+          "id": "var-04-e-m",
+          "product_id": "prod-04",
+          "color_name_fr": "Espresso",
+          "color_name_ar": "بني إسبريسو",
+          "color_hex": "#3B2820",
+          "size": "M",
+          "stock": 2
+        },
+        {
+          "id": "var-04-e-l",
+          "product_id": "prod-04",
+          "color_name_fr": "Espresso",
+          "color_name_ar": "بني إسبريسو",
+          "color_hex": "#3B2820",
+          "size": "L",
+          "stock": 1
+        },
+        {
+          "id": "var-04-e-xl",
+          "product_id": "prod-04",
+          "color_name_fr": "Espresso",
+          "color_name_ar": "بني إسبريسو",
+          "color_hex": "#3B2820",
+          "size": "XL",
+          "stock": 0
+        }
+      ]
+    },
+    {
+      "id": "prod-05",
+      "slug": "boxy-merino-crewneck-knit",
+      "name_fr": "Pull Boxy Mérinos Anthracite",
+      "name_ar": "كنزة صوف ميرينو بقصة واسعة",
+      "description_fr": "Tricot épais jauge 5 en laine mérinos douce, épaules tombantes et finitions bord-côte.",
+      "description_ar": "كنزة صوفية سميكة ناعمة بأكتاف منسدلة وحواف مضلعة.",
+      "fabric_care_fr": "100% Laine Mérinos Extra-Fine. Lavage à la main à froid.",
+      "fabric_care_ar": "100% صوف ميرينو ناعم. غسيل يدوي بماء بارد.",
+      "gender": "men",
+      "category": "knitwear",
+      "price_da": 8900,
+      "sale_price_da": null,
+      "cogs_da": 4100,
+      "tags": [
+        "NEW"
+      ],
+      "images": [
+        "/images/hero-lookbook.jpg",
+        "/images/trousers-slate.jpg"
+      ],
+      "is_active": true,
+      "created_at": "2026-12-05T14:34:28.032Z",
+      "updated_at": "2026-12-05T14:34:28.032Z",
+      "variants": [
+        {
+          "id": "var-05-a-s",
+          "product_id": "prod-05",
+          "color_name_fr": "Anthracite",
+          "color_name_ar": "رمادي فحمي",
+          "color_hex": "#2C2C2E",
+          "size": "S",
+          "stock": 0
+        },
+        {
+          "id": "var-05-a-m",
+          "product_id": "prod-05",
+          "color_name_fr": "Anthracite",
+          "color_name_ar": "رمادي فحمي",
+          "color_hex": "#2C2C2E",
+          "size": "M",
+          "stock": 4
+        },
+        {
+          "id": "var-05-a-l",
+          "product_id": "prod-05",
+          "color_name_fr": "Anthracite",
+          "color_name_ar": "رمادي فحمي",
+          "color_hex": "#2C2C2E",
+          "size": "L",
+          "stock": 5
+        },
+        {
+          "id": "var-05-a-xl",
+          "product_id": "prod-05",
+          "color_name_fr": "Anthracite",
+          "color_name_ar": "رمادي فحمي",
+          "color_hex": "#2C2C2E",
+          "size": "XL",
+          "stock": 2
+        }
+      ]
+    },
+    {
+      "id": "prod-06",
+      "slug": "atelier-double-breasted-trench",
+      "name_fr": "Trench Croisé Atelier Noir",
+      "name_ar": "معطف ترنش مزدوج الصدر أسود",
+      "description_fr": "Gabardine déperlante structurée avec ceinture amovible et fente dorsale profonde.",
+      "description_ar": "معطف ترنش مقاوم للماء بقصة كلاسيكية مع حزام قابل للإزالة.",
+      "fabric_care_fr": "100% Gabardine de Coton Déperlante. Nettoyage à sec.",
+      "fabric_care_ar": "100% قطن غاباردين مقاوم للماء. تنظيف جاف.",
+      "gender": "unisex",
+      "category": "outerwear",
+      "price_da": 18500,
+      "sale_price_da": null,
+      "cogs_da": 8900,
+      "tags": [
+        "BACK IN STOCK"
+      ],
+      "images": [
+        "/images/hero-lookbook.jpg",
+        "/images/blazer-black.jpg"
+      ],
+      "is_active": true,
+      "created_at": "2026-12-05T14:34:28.032Z",
+      "updated_at": "2026-12-05T14:34:28.032Z",
+      "variants": [
+        {
+          "id": "var-06-n-s",
+          "product_id": "prod-06",
+          "color_name_fr": "Noir Atelier",
+          "color_name_ar": "أسود أتولييه",
+          "color_hex": "#111111",
+          "size": "S",
+          "stock": 0
+        },
+        {
+          "id": "var-06-n-m",
+          "product_id": "prod-06",
+          "color_name_fr": "Noir Atelier",
+          "color_name_ar": "أسود أتولييه",
+          "color_hex": "#111111",
+          "size": "M",
+          "stock": 0
+        },
+        {
+          "id": "var-06-n-l",
+          "product_id": "prod-06",
+          "color_name_fr": "Noir Atelier",
+          "color_name_ar": "أسود أتولييه",
+          "color_hex": "#111111",
+          "size": "L",
+          "stock": 0
+        },
+        {
+          "id": "var-06-n-xl",
+          "product_id": "prod-06",
+          "color_name_fr": "Noir Atelier",
+          "color_name_ar": "أسود أتولييه",
+          "color_hex": "#111111",
+          "size": "XL",
+          "stock": 0
+        }
+      ]
+    }
+  ],
+  "orders": [
+    {
+      "id": "ord-01",
+      "order_number": "NS-2601",
+      "first_name": "Amira",
+      "last_name": "Benali",
+      "phone": "0551234567",
+      "wilaya_code": "16",
+      "wilaya_name": "Alger",
+      "baladiya": "Hydra",
+      "delivery_mode": "home",
+      "shipping_fee_da": 600,
+      "subtotal_da": 14500,
+      "total_da": 15100,
+      "cogs_total_da": 6800,
+      "return_penalty_da": 0,
+      "status": "pending",
+      "buyer_confirmed_received": false,
+      "call_attempts": 0,
+      "last_called_at": null,
+      "notes": "",
+      "created_at": "2026-12-05T14:34:28.032Z",
+      "updated_at": "2026-12-05T14:34:28.032Z",
+      "items": [
+        {
+          "id": "oi-01",
+          "order_id": "ord-01",
+          "product_id": "prod-01",
+          "variant_id": "var-01-b-m",
+          "product_name_fr": "Blazer Structuré Laine Vierge",
+          "product_name_ar": "بليزر صوف طبيعي بقصة معمارية",
+          "color_name": "Noir Absolu",
+          "color_hex": "#111111",
+          "size": "M",
+          "quantity": 1,
+          "unit_price_da": 14500,
+          "unit_cogs_da": 6800,
+          "image_url": "/images/blazer-black.svg"
+        }
+      ]
+    },
+    {
+      "id": "ord-02",
+      "order_number": "NS-2602",
+      "first_name": "Karim",
+      "last_name": "Mansouri",
+      "phone": "0555998877",
+      "wilaya_code": "31",
+      "wilaya_name": "Oran",
+      "baladiya": "Bir El Djir",
+      "delivery_mode": "stop_desk",
+      "shipping_fee_da": 400,
+      "subtotal_da": 8200,
+      "total_da": 8600,
+      "cogs_total_da": 3500,
+      "return_penalty_da": 0,
+      "status": "pending",
+      "buyer_confirmed_received": false,
+      "call_attempts": 1,
+      "last_called_at": "2026-12-05T14:34:28.032Z",
+      "notes": "Vérifier confirmation client",
+      "created_at": "2026-12-05T14:34:28.032Z",
+      "updated_at": "2026-12-05T14:34:28.032Z",
+      "items": [
+        {
+          "id": "oi-02",
+          "order_id": "ord-02",
+          "product_id": "prod-03",
+          "variant_id": "var-03-s-l",
+          "product_name_fr": "Pantalon Plissé Ardoise",
+          "product_name_ar": "سروال صوفي بطيات رمادي داكن",
+          "color_name": "Gris Ardoise",
+          "color_hex": "#4A4E54",
+          "size": "L",
+          "quantity": 1,
+          "unit_price_da": 8200,
+          "unit_cogs_da": 3500,
+          "image_url": "/images/trousers-slate.jpg"
+        }
+      ]
+    },
+    {
+      "id": "ord-03",
+      "order_number": "NS-2598",
+      "first_name": "Lina",
+      "last_name": "Khelifi",
+      "phone": "0661445566",
+      "wilaya_code": "25",
+      "wilaya_name": "Constantine",
+      "baladiya": "El Khroub",
+      "delivery_mode": "stop_desk",
+      "shipping_fee_da": 400,
+      "subtotal_da": 5400,
+      "total_da": 5800,
+      "cogs_total_da": 2400,
+      "return_penalty_da": 0,
+      "status": "dispatched",
+      "buyer_confirmed_received": false,
+      "call_attempts": 1,
+      "last_called_at": "2026-12-05T14:34:28.032Z",
+      "notes": "",
+      "created_at": "2026-12-05T14:34:28.032Z",
+      "updated_at": "2026-12-05T14:34:28.032Z",
+      "items": [
+        {
+          "id": "oi-03",
+          "order_id": "ord-03",
+          "product_id": "prod-02",
+          "variant_id": "var-02-i-s",
+          "product_name_fr": "Chemise Popeline Relaxed Ivoire",
+          "product_name_ar": "قميص بوبلين مريح بلون عاجي",
+          "color_name": "Ivoire",
+          "color_hex": "#F3F0E6",
+          "size": "S",
+          "quantity": 1,
+          "unit_price_da": 5400,
+          "unit_cogs_da": 2400,
+          "image_url": "/images/poplin-ivory.jpg"
+        }
+      ]
+    },
+    {
+      "id": "ord-04",
+      "order_number": "NS-2590",
+      "first_name": "Yasmine",
+      "last_name": "Haddad",
+      "phone": "0770889900",
+      "wilaya_code": "16",
+      "wilaya_name": "Alger",
+      "baladiya": "El Biar",
+      "delivery_mode": "home",
+      "shipping_fee_da": 600,
+      "subtotal_da": 7500,
+      "total_da": 8100,
+      "cogs_total_da": 3900,
+      "return_penalty_da": 0,
+      "status": "received",
+      "buyer_confirmed_received": true,
+      "call_attempts": 1,
+      "last_called_at": "2026-12-05T14:34:28.032Z",
+      "notes": "",
+      "created_at": "2026-12-05T14:34:28.032Z",
+      "updated_at": "2026-12-05T14:34:28.032Z",
+      "items": [
+        {
+          "id": "oi-04",
+          "order_id": "ord-04",
+          "product_id": "prod-04",
+          "variant_id": "var-04-e-m",
+          "product_name_fr": "Robe Midi Côtelée Espresso",
+          "product_name_ar": "فستان ميدي مضلع بلون إسبريسو",
+          "color_name": "Espresso",
+          "color_hex": "#3B2820",
+          "size": "M",
+          "quantity": 1,
+          "unit_price_da": 7500,
+          "unit_cogs_da": 3900,
+          "image_url": "/images/dress-espresso.svg"
+        }
+      ]
+    }
+  ],
+  "blacklist": [
+    {
+      "phone": "0555998877",
+      "rejected_count": 2,
+      "last_reason": "Refusé à la livraison sans réponse (Alger)",
+      "created_at": "2026-12-05T14:34:28.032Z",
+      "updated_at": "2026-12-05T14:34:28.032Z"
+    }
+  ]
+}
