@@ -1,6 +1,6 @@
 {
-  "appId": "com.noirstudio.admin",
-  "appName": "BLACK CODE Admin",
+  "appId": "com.nexus.veloura.admin",
+  "appName": "VELOURA Admin",
   "webDir": "www",
   "bundledWebRuntime": false
 }

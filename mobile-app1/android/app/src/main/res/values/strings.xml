@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">BLACK CODE</string>
-    <string name="title_activity_main">BLACK CODE</string>
-    <string name="package_name">com.noirstudio.store</string>
-    <string name="custom_url_scheme">com.noirstudio.store</string>
+    <string name="app_name">VELOURA</string>
+    <string name="title_activity_main">VELOURA</string>
+    <string name="package_name">com.nexus.veloura</string>
+    <string name="custom_url_scheme">com.nexus.veloura</string>
 </resources>

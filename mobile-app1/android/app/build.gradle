@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace "com.noirstudio.store"
+    namespace "com.nexus.veloura"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.noirstudio.store"
+        applicationId "com.nexus.veloura"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode System.getenv("BUILD_NUMBER")?.toInteger() ?: 2

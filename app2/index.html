@@ -1,10 +1,10 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fr" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BLACK CODE Admin — Private Seller & Editor Portal</title>
-  <link rel="icon" href="../favicon.ico" sizes="any" />
+  <title>VELOURA Admin — Private Seller &amp; Editor Portal</title>
+  <link rel="icon" type="image/png" href="../images/favicon.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32x32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -12,7 +12,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       theme: {
@@ -20,24 +20,27 @@
           colors: {
             studio: {
               bg: '#FFFFFF',
-              card: '#F5F4F0',
-              subtle: '#FAFAFA',
+              card: '#F9F8F6',
+              subtle: '#F9F8F6',
               border: '#E5E5E5',
               ink: '#111111',
               muted: '#6B7280',
-              crimson: '#B91C1C',
+              rose: '#E11D74',
+              crimson: '#E11D74',
               emerald: '#15803D'
             }
           },
           fontFamily: {
-            sans: ['Inter', 'Cairo', 'sans-serif'],
-            arabic: ['Cairo', 'Inter', 'sans-serif']
+            serif: ['Cormorant Garamond', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'Cairo', 'sans-serif'],
+            arabic: ['Cairo', 'Plus Jakarta Sans', 'sans-serif']
           }
         }
       }
     };
   </script>
   <style>
+    :root { --primary: #E11D74; --btn-bg: #E11D74; --btn-hover: #BE185D; --accent: #E11D74; }
     * { box-sizing: border-box; }
     body {
       background-color: #FFFFFF;
@@ -63,7 +66,7 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="bg-white text-[#111111] min-h-screen flex flex-col selection:bg-[#111111] selection:text-white">
+<body class="bg-white text-[#111111] min-h-screen flex flex-col selection:bg-[#E11D74] selection:text-white">
 
   <!-- TOP STATUS BAR -->
   <div class="bg-[#111111] text-white text-[11px] tracking-[0.16em] uppercase py-2 px-4 flex items-center justify-between">
@@ -78,9 +81,9 @@
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E5E5E5]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <button onclick="setActiveTab('hub')" class="flex items-center gap-2.5 text-start">
-        <img src="../images/black-code-header.png" alt="BLACK CODE" class="h-6 sm:h-7 w-auto object-contain" />
+        <span class="font-serif text-xl sm:text-2xl font-bold tracking-[0.18em] text-[#111111] uppercase" style="font-family: 'Cormorant Garamond', Georgia, serif;">VELOURA</span>
         <span class="text-sm sm:text-base font-bold tracking-[0.18em] uppercase text-[#111111]" id="header-brand-title">
-          BLACK CODE EDITOR
+          VELOURA ADMIN
         </span>
       </button>
 
@@ -90,11 +93,11 @@
           <span id="undo-count-badge" class="hidden text-[10px] bg-[#F5F4F0] text-[#111111] px-1.5">0</span>
         </button>
 
-        <button onclick="toggleLanguage()" class="text-xs font-semibold tracking-wider uppercase px-2.5 py-1.5 border border-[#E5E5E5] hover:border-[#111111] transition">
+        <button onclick="toggleLanguage()" class="text-xs font-semibold tracking-wider uppercase px-2.5 py-1.5 border border-[#E5E5E5] hover:border-[#E11D74] transition">
           <span id="lang-toggle-label">FR / AR</span>
         </button>
 
-        <button id="lock-header-btn" onclick="lockAdminApp()" class="hidden px-3 py-1.5 bg-[#111111] text-white text-xs font-semibold uppercase tracking-wider hover:opacity-85 transition flex items-center gap-1.5">
+        <button id="lock-header-btn" onclick="lockAdminApp()" class="hidden px-3 py-1.5 bg-[#E11D74] hover:bg-[#BE185D] text-white text-xs font-semibold uppercase tracking-wider hover:opacity-85 transition flex items-center gap-1.5">
           <svg class="w-3.5 h-3.5 stroke-white" fill="none" stroke-width="1.8" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
           </svg>
@@ -138,19 +141,19 @@
     };
 
     const KEYS = {
-      PRODUCTS: "noir_studio_products_v7",
-      ORDERS: "noir_studio_orders_v1",
-      SETTINGS: "noir_studio_settings_v1",
-      PROMO_CODES: "noir_studio_promo_codes_v1",
-      BUY_RECORDS: "noir_studio_buy_records_v1"
+      PRODUCTS: "veloura_products_v1",
+      ORDERS: "veloura_orders_v1",
+      SETTINGS: "veloura_settings_v1",
+      PROMO_CODES: "veloura_promo_codes_v1",
+      BUY_RECORDS: "veloura_buy_records_v1"
     };
 
     const KEY_TO_FIREBASE_NODE = {
-      [KEYS.PRODUCTS]: "noir_studio/products",
-      [KEYS.ORDERS]: "noir_studio/orders",
-      [KEYS.SETTINGS]: "noir_studio/settings",
-      [KEYS.PROMO_CODES]: "noir_studio/promo_codes",
-      [KEYS.BUY_RECORDS]: "noir_studio/buy_records"
+      [KEYS.PRODUCTS]: "stores/veloura/products",
+      [KEYS.ORDERS]: "stores/veloura/orders",
+      [KEYS.SETTINGS]: "stores/veloura/settings",
+      [KEYS.PROMO_CODES]: "stores/veloura/promo_codes",
+      [KEYS.BUY_RECORDS]: "stores/veloura/buy_records"
     };
 
     let firebaseDb = null;
@@ -192,7 +195,7 @@
     };
 
     const STUDIO_PRESET_IMAGES = [
-      { label: "Oversized Tee", url: "../images/oversized-tee.jpg" },
+      { label: "Oversized Tee", url: "../images/prod-rouge-mat.jpg" },
       { label: "Cable Sweater", url: "../images/cable-sweater.jpg" },
       { label: "Linen Overshirt Green", url: "../images/linen-overshirt-green.jpg" },
       { label: "Merino Half-Zip Camel", url: "../images/merino-halfzip-camel.jpg" },
@@ -204,7 +207,7 @@
     function resolveRealJpgPath(url, fallbackUrl) {
       const basePrefix = "../images/";
       const raw = String(url || "").trim();
-      if (!raw || /\.svg(\?|$)/i.test(raw) || raw.includes("image_generation_content") || raw.includes("unsplash.com") || raw.startsWith("data:image/svg")) {
+      if (!raw || /\.svg(\?|$)/i.test(raw) || raw.includes("image_generation_content") || raw.startsWith("data:image/svg")) {
         return fallbackUrl;
       }
       if (raw.startsWith("./images/") || raw.startsWith("../images/")) {
@@ -214,9 +217,8 @@
     }
 
     const DEFAULT_SETTINGS = {
-      brandName: "BLACK CODE",
+      brandName: "VELOURA",
       whatsappNumber: "213550123456",
-      supportPhone: "213550123456",
       contactPhone: "0550 12 34 56",
       adminPin: "123456",
       stopDeskBaseFee: 400,
@@ -225,1208 +227,603 @@
     };
 
     const DEFAULT_PRODUCTS = [
-        {
-            "id": "oversized-tee",
-            "titleFr": "Oversized Heavyweight Tee ? Black",
-            "titleAr": "تيشيرت قطن ثقيل بقصة عصرية واسعة — أسود",
-            "category": "Tops",
-            "gender": "Men",
-            "tag": "BESTSELLER",
-            "costPrice": 1400,
-            "price": 2900,
-            "oldPrice": 3800,
-            "images": [
-                "../images/oversized-tee.jpg"
-            ],
-            "colorImages": {
-                "Jet Black": "../images/oversized-tee.jpg"
-            },
-            "colors": [
-                {
-                    "nameFr": "Jet Black",
-                    "nameAr": "أسود فاحم",
-                    "hex": "#141414",
-                    "image": "../images/oversized-tee.jpg"
-                }
-            ],
-            "stockByColorAndSize": {
-                "Jet Black": {
-                    "S": 5,
-                    "M": 8,
-                    "L": 6,
-                    "XL": 3
-                }
-            },
-            "variants": {
-                "Jet Black|S": 5,
-                "Jet Black|M": 8,
-                "Jet Black|L": 6,
-                "Jet Black|XL": 3
-            },
-            "descFr": "Coton peign? 260 GSM ultra-doux avec col c?tel? ?pais et coupe boxy contemporaine.",
-            "descAr": "قطن فاخر بوزن 260 غرام ناعم الملمس مع ياقة مضلعة سميكة وقصة مريحة.",
-            "detailsFr": "? 100% Coton biologique ?pais 260 GSM\n? Lavage en machine ? froid\n? Coupe boxy ?paules tombantes",
-            "detailsAr": "• 100% قطن عضوي سميك 260 غرام\n• غسيل بارد في الغسالة\n• قصة واسعة بأكتاف منسدلة"
-        },
-        {
-            "id": "cable-sweater",
-            "titleFr": "Cable-Knit Crewneck Sweater ? Cream",
-            "titleAr": "كنزة صوفية مجدولة — كريمي",
-            "category": "Knitwear",
-            "gender": "Men",
-            "tag": "NEW",
-            "costPrice": 2500,
-            "price": 5200,
+      {
+            "id": "veloura-rouge-velours",
+            "titleFr": "Rouge à Lèvres Liquide Velours Mat",
+            "titleAr": "أحمر شفاه سائل مخملي مطفي",
+            "category": "Lèvres",
+            "subCategory": "LÈVRES VELOURS",
+            "gender": "Women",
+            "productType": "makeup",
+            "tag": "Tendance",
+            "costPrice": 1100,
+            "price": 2200,
             "oldPrice": null,
+            "sizes": [
+                  "6 ml"
+            ],
             "images": [
-                "../images/cable-sweater.jpg"
+                  "../images/prod-rouge-mat.jpg"
             ],
             "colorImages": {
-                "Cream": "../images/cable-sweater.jpg"
+                  "Rosewood 01": "../images/prod-rouge-mat.jpg",
+                  "Velvet Nude 02": "../images/prod-huile-levres.jpg",
+                  "Berry Noir 03": "../images/prod-rouge-mat.jpg",
+                  "Rouge Rubis 04": "../images/prod-rouge-mat.jpg"
             },
             "colors": [
-                {
-                    "nameFr": "Cream",
-                    "nameAr": "كريمي",
-                    "hex": "#EDE6D8",
-                    "image": "../images/cable-sweater.jpg"
-                }
+                  {
+                        "nameFr": "Rosewood 01",
+                        "nameAr": "خشب الورد 01",
+                        "hex": "#E11D74",
+                        "image": "../images/prod-rouge-mat.jpg"
+                  },
+                  {
+                        "nameFr": "Velvet Nude 02",
+                        "nameAr": "نيود مخملي 02",
+                        "hex": "#C68B77",
+                        "image": "../images/prod-huile-levres.jpg"
+                  },
+                  {
+                        "nameFr": "Berry Noir 03",
+                        "nameAr": "توتي داكن 03",
+                        "hex": "#7B2446",
+                        "image": "../images/prod-rouge-mat.jpg"
+                  },
+                  {
+                        "nameFr": "Rouge Rubis 04",
+                        "nameAr": "أحمر ياقوتي 04",
+                        "hex": "#9E1B32",
+                        "image": "../images/prod-rouge-mat.jpg"
+                  }
             ],
             "stockByColorAndSize": {
-                "Cream": {
-                    "S": 4,
-                    "M": 6,
-                    "L": 4,
-                    "XL": 2
-                }
+                  "Rosewood 01": {
+                        "6 ml": 18
+                  },
+                  "Velvet Nude 02": {
+                        "6 ml": 15
+                  },
+                  "Berry Noir 03": {
+                        "6 ml": 12
+                  },
+                  "Rouge Rubis 04": {
+                        "6 ml": 14
+                  }
             },
             "variants": {
-                "Cream|S": 4,
-                "Cream|M": 6,
-                "Cream|L": 4,
-                "Cream|XL": 2
+                  "Rosewood 01|6 ml": 18,
+                  "Velvet Nude 02|6 ml": 15,
+                  "Berry Noir 03|6 ml": 12,
+                  "Rouge Rubis 04|6 ml": 14
             },
-            "descFr": "Tricot torsad? toucher cachemire, col rond c?tel? et coupe d?contract?e intemporelle.",
-            "descAr": "حياكة مجدولة بملمس الكشمير الناعم مع ياقة دائرية وقصة أنيقة خالدة.",
-            "detailsFr": "? M?lange coton & viscose toucher cachemire\n? Lavage d?licat ? froid\n? Finitions bord-c?te",
-            "detailsAr": "• مزيج القطن والفيسكوز بملمس الكشمير\n• غسيل لطيف بماء بارد\n• حواف مضلعة متقنة"
-        },
-        {
-            "id": "pleated-trousers",
-            "titleFr": "Tailored Pleated Wide Trousers ? Slate",
-            "titleAr": "بنطال واسع بطيات كلاسيكية — رمادي أردوازي",
-            "category": "Bottoms",
-            "gender": "Men",
-            "tag": "NEW",
-            "costPrice": 2100,
-            "price": 4300,
-            "oldPrice": 5500,
-            "images": [
-                "../images/trousers-slate.jpg",
-                "../images/tapered-trousers.jpg"
-            ],
-            "colorImages": {
-                "Slate": "../images/trousers-slate.jpg",
-                "Tapered Slate": "../images/tapered-trousers.jpg"
-            },
-            "colors": [
-                {
-                    "nameFr": "Slate",
-                    "nameAr": "رمادي أردوازي",
-                    "hex": "#4A4E54",
-                    "image": "../images/trousers-slate.jpg"
-                },
-                {
-                    "nameFr": "Tapered Slate",
-                    "nameAr": "أردوازي مزموم",
-                    "hex": "#2E3033",
-                    "image": "../images/tapered-trousers.jpg"
-                }
-            ],
-            "stockByColorAndSize": {
-                "Slate": {
-                    "S": 3,
-                    "M": 5,
-                    "L": 4,
-                    "XL": 2
-                },
-                "Tapered Slate": {
-                    "S": 2,
-                    "M": 4,
-                    "L": 3,
-                    "XL": 1
-                }
-            },
-            "variants": {
-                "Slate|S": 3,
-                "Slate|M": 5,
-                "Slate|L": 4,
-                "Slate|XL": 2,
-                "Tapered Slate|S": 2,
-                "Tapered Slate|M": 4,
-                "Tapered Slate|L": 3,
-                "Tapered Slate|XL": 1
-            },
-            "descFr": "Pantalon fluide ? plis marqu?s, silhouette allong?e et finitions tailleur impeccables.",
-            "descAr": "بنطال انسيابي بطيات أمامية أنيقة، مثالي للإطلالات اليومية الراقية.",
-            "detailsFr": "? Tissu serg? fluide anti-froissement\n? Taille haute structur?e\n? Poches lat?rales discr?tes",
-            "detailsAr": "• قماش انسيابي مقاوم للتجعد\n• خصر مرتفع بتفصيل متقن\n• جيوب جانبية أنيقة"
-        },
-        {
-            "id": "wool-overshirt",
-            "titleFr": "Structured Wool Overshirt Jacket ? Olive",
-            "titleAr": "جاكيت قميص صوفي مينيمالي — زيتي",
-            "category": "Jackets",
-            "gender": "Men",
-            "tag": "NEW",
-            "costPrice": 3100,
-            "price": 6200,
-            "oldPrice": 7400,
-            "images": [
-                "../images/wool-overshirt.jpg"
-            ],
-            "colorImages": {
-                "Olive": "../images/wool-overshirt.jpg"
-            },
-            "colors": [
-                {
-                    "nameFr": "Olive",
-                    "nameAr": "زيتي",
-                    "hex": "#4B5343",
-                    "image": "../images/wool-overshirt.jpg"
-                }
-            ],
-            "stockByColorAndSize": {
-                "Olive": {
-                    "S": 3,
-                    "M": 5,
-                    "L": 4,
-                    "XL": 2
-                }
-            },
-            "variants": {
-                "Olive|S": 3,
-                "Olive|M": 5,
-                "Olive|L": 4,
-                "Olive|XL": 2
-            },
-            "descFr": "Surchemise structur?e en m?lange de laine avec poches plaqu?es minimalistes.",
-            "descAr": "جاكيت قميص فاخر من مزيج الصوف مع جيوب أمامية بتصميم عصري.",
-            "detailsFr": "? 60% Laine, 40% Coton structur?\n? Boutons mats ton sur ton\n? Coupe droite superposable",
-            "detailsAr": "• 60% صوف، 40% قطن\n• أزرار مطفية بلون متناسق\n• قصة مستقيمة أنيقة"
-        },
-        {
-            "id": "boxy-hoodie",
-            "titleFr": "Boxy Studio Pullover Hoodie ? Charcoal",
-            "titleAr": "هودي ألترافليس ستوديو — رمادي فحمي",
-            "category": "Hoodies & Sweatshirts",
-            "gender": "Men",
-            "tag": "BESTSELLER",
-            "costPrice": 2400,
-            "price": 4800,
+            "descFr": "Rouge à lèvres liquide haute pigmentation au fini velours mat sans transfert, enrichi en beurre de karité et vitamine E.",
+            "descAr": "أحمر شفاه سائل غني بالأصباغ بلمسة مخملية مطفية ثابتة، غني بزبدة الشيا وفيتامين E.",
+            "detailsFr": "• Tenue longue durée 12h sans dessécher\n• Pigments purs dès le premier passage\n• Applicateur précision couture (6 ml)",
+            "detailsAr": "• ثبات يدوم 12 ساعة دون جفاف\n• لون غني من التمريرة الأولى\n• أداة تطبيق دقيقة (6 مل)"
+      },
+      {
+            "id": "veloura-fond-teint",
+            "titleFr": "Fond de Teint Fluide Éclat Soyeux",
+            "titleAr": "كريم أساس سائل إشراقة الحرير",
+            "category": "Teint",
+            "subCategory": "TEINT & ÉCLAT",
+            "gender": "Women",
+            "productType": "makeup",
+            "tag": "Nouveau",
+            "costPrice": 1900,
+            "price": 3600,
             "oldPrice": null,
+            "sizes": [
+                  "30 ml"
+            ],
             "images": [
-                "../images/boxy-hoodie.jpg"
+                  "../images/prod-fond-teint.jpg"
             ],
             "colorImages": {
-                "Charcoal": "../images/boxy-hoodie.jpg"
+                  "Ivory 01": "../images/prod-fond-teint.jpg",
+                  "Warm Honey 02": "../images/prod-fond-teint.jpg",
+                  "Caramel Doré 03": "../images/prod-fond-teint.jpg",
+                  "Moka Satin 04": "../images/prod-fond-teint.jpg"
             },
             "colors": [
-                {
-                    "nameFr": "Charcoal",
-                    "nameAr": "رمادي فحمي",
-                    "hex": "#2E3033",
-                    "image": "../images/boxy-hoodie.jpg"
-                }
+                  {
+                        "nameFr": "Ivory 01",
+                        "nameAr": "عاجي 01",
+                        "hex": "#F3D9C6",
+                        "image": "../images/prod-fond-teint.jpg"
+                  },
+                  {
+                        "nameFr": "Warm Honey 02",
+                        "nameAr": "عسلي دافئ 02",
+                        "hex": "#E2B89B",
+                        "image": "../images/prod-fond-teint.jpg"
+                  },
+                  {
+                        "nameFr": "Caramel Doré 03",
+                        "nameAr": "كراميل ذهبي 03",
+                        "hex": "#C9946E",
+                        "image": "../images/prod-fond-teint.jpg"
+                  },
+                  {
+                        "nameFr": "Moka Satin 04",
+                        "nameAr": "موكا ساتان 04",
+                        "hex": "#9B6B4D",
+                        "image": "../images/prod-fond-teint.jpg"
+                  }
             ],
             "stockByColorAndSize": {
-                "Charcoal": {
-                    "S": 4,
-                    "M": 6,
-                    "L": 4,
-                    "XL": 2
-                }
+                  "Ivory 01": {
+                        "30 ml": 12
+                  },
+                  "Warm Honey 02": {
+                        "30 ml": 16
+                  },
+                  "Caramel Doré 03": {
+                        "30 ml": 10
+                  },
+                  "Moka Satin 04": {
+                        "30 ml": 8
+                  }
             },
             "variants": {
-                "Charcoal|S": 4,
-                "Charcoal|M": 6,
-                "Charcoal|L": 4,
-                "Charcoal|XL": 2
+                  "Ivory 01|30 ml": 12,
+                  "Warm Honey 02|30 ml": 16,
+                  "Caramel Doré 03|30 ml": 10,
+                  "Moka Satin 04|30 ml": 8
             },
-            "descFr": "Molleton bross? haute densit? 380 GSM pour un drap? structur? et un confort absolu.",
-            "descAr": "صوف قطني ناعم عالي الكثافة 380 غرام يمنحك الدفء والأناقة طوال الموسم.",
-            "detailsFr": "? Molleton gratt? 380 GSM\n? Capuche doubl?e sans cordon\n? Poche kangourou minimaliste",
-            "detailsAr": "• قماش صوفي مبطن 380 غرام\n• قبعة مزدوجة بتصميم عصري\n• جيب أمامي مخفي"
-        },
-        {
-            "id": "ribbed-knit-set",
-            "titleFr": "Ribbed Lounge Knit Set ? Ivory",
-            "titleAr": "طقم محبوك مضلع للاسترخاء — عاجي",
-            "category": "Knitwear",
-            "gender": "Men",
-            "tag": "BESTSELLER",
-            "costPrice": 2800,
-            "price": 5600,
-            "oldPrice": null,
+            "descFr": "Fond de teint fluide seconde peau à couvrance modulable et éclat naturel soyeux pendant 24 heures.",
+            "descAr": "كريم أساس سائل بملمس البشرة الثانية وتغطية قابلة للتعديل مع إشراقة حريرية تدوم 24 ساعة.",
+            "detailsFr": "• Flacon pompe verre givré 30 ml\n• Formule hydratante à l'acide hyaluronique\n• Fini lumineux non comédogène",
+            "detailsAr": "• عبوة زجاجية فاخرة 30 مل\n• تركيبة مرطبة بحمض الهيالورونيك\n• لمسة مضيئة لا تسد المسام"
+      },
+      {
+            "id": "veloura-palette-rose",
+            "titleFr": "Palette Yeux Rose Quartz — 12 Teintes",
+            "titleAr": "باليت ظلال عيون روز كوارتز — 12 لوناً",
+            "category": "Yeux",
+            "subCategory": "REGARD & YEUX",
+            "gender": "Women",
+            "productType": "makeup",
+            "tag": "Nouveau",
+            "costPrice": 2300,
+            "price": 4200,
+            "oldPrice": 4900,
+            "sizes": [
+                  "12 Teintes"
+            ],
             "images": [
-                "../images/ribbed-knit-set.jpg"
+                  "../images/prod-palette-rose.jpg"
             ],
             "colorImages": {
-                "Ivory": "../images/ribbed-knit-set.jpg"
+                  "Rose Quartz 01": "../images/prod-palette-rose.jpg",
+                  "Prune Velours 02": "../images/prod-palette-rose.jpg"
             },
             "colors": [
-                {
-                    "nameFr": "Ivory",
-                    "nameAr": "عاجي",
-                    "hex": "#F4EFE6",
-                    "image": "../images/ribbed-knit-set.jpg"
-                }
+                  {
+                        "nameFr": "Rose Quartz 01",
+                        "nameAr": "روز كوارتز 01",
+                        "hex": "#D88C9A",
+                        "image": "../images/prod-palette-rose.jpg"
+                  },
+                  {
+                        "nameFr": "Prune Velours 02",
+                        "nameAr": "برقوقي مخملي 02",
+                        "hex": "#7B4B5A",
+                        "image": "../images/prod-palette-rose.jpg"
+                  }
             ],
             "stockByColorAndSize": {
-                "Ivory": {
-                    "S": 3,
-                    "M": 5,
-                    "L": 4,
-                    "XL": 2
-                }
+                  "Rose Quartz 01": {
+                        "12 Teintes": 14
+                  },
+                  "Prune Velours 02": {
+                        "12 Teintes": 9
+                  }
             },
             "variants": {
-                "Ivory|S": 3,
-                "Ivory|M": 5,
-                "Ivory|L": 4,
-                "Ivory|XL": 2
+                  "Rose Quartz 01|12 Teintes": 14,
+                  "Prune Velours 02|12 Teintes": 9
             },
-            "descFr": "Ensemble deux pi?ces en maille c?tel?e ultra-douce pour une silhouette fluide et raffin?e.",
-            "descAr": "طقم من قطعتين من القماش المحبوك المضلع فائق النعومة لإطلالة مريحة وراقية.",
-            "detailsFr": "? Maille c?tel?e respirante\n? Taille ?lastiqu?e souple\n? Lavage d?licat ? froid",
-            "detailsAr": "• قماش محبوك مضلع ناعم\n• خصر مطاطي مريح\n• غسيل لطيف بماء بارد"
-        },
-        {
-            "id": "waffle-longsleeve",
-            "titleFr": "Heavyweight Waffle Long-Sleeve ? Charcoal",
-            "titleAr": "تيشيرت بأكمام طويلة نسيج وافل — فحمي",
-            "category": "Tops",
-            "gender": "Men",
-            "tag": "BESTSELLER",
-            "costPrice": 1650,
-            "price": 3500,
-            "oldPrice": 4200,
-            "images": [
-                "../images/waffle-longsleeve.jpg"
-            ],
-            "colorImages": {
-                "Charcoal": "../images/waffle-longsleeve.jpg"
-            },
-            "colors": [
-                {
-                    "nameFr": "Charcoal",
-                    "nameAr": "فحمي",
-                    "hex": "#2E3033",
-                    "image": "../images/waffle-longsleeve.jpg"
-                }
-            ],
-            "stockByColorAndSize": {
-                "Charcoal": {
-                    "S": 5,
-                    "M": 7,
-                    "L": 5,
-                    "XL": 3
-                }
-            },
-            "variants": {
-                "Charcoal|S": 5,
-                "Charcoal|M": 7,
-                "Charcoal|L": 5,
-                "Charcoal|XL": 3
-            },
-            "descFr": "Maille gaufr?e thermique 310 GSM, id?ale seule ou en superposition.",
-            "descAr": "نسيج وافل حراري ثقيل 310 غرام مثالي للارتداء اليومي.",
-            "detailsFr": "? 100% Coton gaufr? 310 GSM\n? Poignets c?tel?s\n? Coupe d?contract?e",
-            "detailsAr": "• 100% قطن وافل 310 غرام\n• أكمام بحواف مضلعة\n• قصة مريحة"
-        },
-        {
-            "id": "zip-hoodie-cream",
-            "titleFr": "Heavyweight Full-Zip Hoodie ? Off-White Cream",
-            "titleAr": "هودي بسحاب كامل — كريمي فاتح",
-            "category": "Hoodies & Sweatshirts",
-            "gender": "Men",
-            "tag": "NEW",
-            "costPrice": 2700,
-            "price": 5500,
-            "oldPrice": null,
-            "images": [
-                "../images/zip-hoodie-cream.jpg"
-            ],
-            "colorImages": {
-                "Off-White Cream": "../images/zip-hoodie-cream.jpg"
-            },
-            "colors": [
-                {
-                    "nameFr": "Off-White Cream",
-                    "nameAr": "كريمي فاتح",
-                    "hex": "#F2EFE9",
-                    "image": "../images/zip-hoodie-cream.jpg"
-                }
-            ],
-            "stockByColorAndSize": {
-                "Off-White Cream": {
-                    "S": 4,
-                    "M": 6,
-                    "L": 4,
-                    "XL": 2
-                }
-            },
-            "variants": {
-                "Off-White Cream|S": 4,
-                "Off-White Cream|M": 6,
-                "Off-White Cream|L": 4,
-                "Off-White Cream|XL": 2
-            },
-            "descFr": "Sweat ? capuche zipp? ?pais 400 GSM en molleton bross? double ?paisseur.",
-            "descAr": "هودي بسحاب كامل من القطن الثقيل 400 غرام بقصة مريحة.",
-            "detailsFr": "? Molleton 400 GSM\n? Zip m?tal bross?\n? Coupe boxy",
-            "detailsAr": "• قطن 400 غرام\n• سحاب معدني متين\n• قصة واسعة"
-        },
-        {
-            "id": "washed-hoodie-green",
-            "titleFr": "Washed Vintage Pullover Hoodie ? Forest Green",
-            "titleAr": "هودي مغسول فينتاج — أخضر غابي",
-            "category": "Hoodies & Sweatshirts",
-            "gender": "Men",
-            "tag": "NEW",
-            "costPrice": 2600,
-            "price": 5300,
-            "oldPrice": 6400,
-            "images": [
-                "../images/washed-hoodie-green.jpg"
-            ],
-            "colorImages": {
-                "Forest Green": "../images/washed-hoodie-green.jpg"
-            },
-            "colors": [
-                {
-                    "nameFr": "Forest Green",
-                    "nameAr": "أخضر غابي",
-                    "hex": "#2D4F3E",
-                    "image": "../images/washed-hoodie-green.jpg"
-                }
-            ],
-            "stockByColorAndSize": {
-                "Forest Green": {
-                    "S": 3,
-                    "M": 5,
-                    "L": 4,
-                    "XL": 2
-                }
-            },
-            "variants": {
-                "Forest Green|S": 3,
-                "Forest Green|M": 5,
-                "Forest Green|L": 4,
-                "Forest Green|XL": 2
-            },
-            "descFr": "Hoodie d?lav? aux enzymes pour un toucher doux et une patine vintage subtile.",
-            "descAr": "هودي مغسول بالإنزيمات لملمس ناعم وإطلالة فينتاج أنيقة.",
-            "detailsFr": "? Coton lourd 390 GSM d?lav?\n? Capuche doubl?e\n? Finitions bord-c?te",
-            "detailsAr": "• قطن ثقيل 390 غرام\n• قبعة مبطنة\n• حواف مضلعة"
-        },
-        {
-            "id": "cropped-zip-hoodie-black",
-            "titleFr": "Cropped Double-Zip Hoodie ? Jet Black",
-            "titleAr": "هودي قصير بسحاب مزدوج — أسود فاحم",
-            "category": "Hoodies & Sweatshirts",
-            "gender": "Men",
-            "tag": "BESTSELLER",
-            "costPrice": 2750,
-            "price": 5600,
-            "oldPrice": null,
-            "images": [
-                "../images/cropped-zip-hoodie-black.jpg"
-            ],
-            "colorImages": {
-                "Jet Black": "../images/cropped-zip-hoodie-black.jpg"
-            },
-            "colors": [
-                {
-                    "nameFr": "Jet Black",
-                    "nameAr": "أسود فاحم",
-                    "hex": "#141414",
-                    "image": "../images/cropped-zip-hoodie-black.jpg"
-                }
-            ],
-            "stockByColorAndSize": {
-                "Jet Black": {
-                    "S": 4,
-                    "M": 6,
-                    "L": 5,
-                    "XL": 2
-                }
-            },
-            "variants": {
-                "Jet Black|S": 4,
-                "Jet Black|M": 6,
-                "Jet Black|L": 5,
-                "Jet Black|XL": 2
-            },
-            "descFr": "Coupe courte architecturale avec fermeture double curseur en acier bross?.",
-            "descAr": "قصة قصيرة عصرية مع سحاب معدني مزدوج.",
-            "detailsFr": "? Molleton 410 GSM\n? Double zip YKK\n? Coupe cropped boxy",
-            "detailsAr": "• قطن 410 غرام\n• سحاب مزدوج\n• قصة قصيرة واسعة"
-        },
-        {
-            "id": "fleece-hoodie-sand",
-            "titleFr": "Minimalist Fleece Pullover Hoodie ? Sand Beige",
-            "titleAr": "هودي فليس مينيمالي — بيج رملي",
-            "category": "Hoodies & Sweatshirts",
-            "gender": "Men",
-            "tag": "NEW",
-            "costPrice": 2500,
-            "price": 5100,
-            "oldPrice": null,
-            "images": [
-                "../images/fleece-hoodie-sand.jpg"
-            ],
-            "colorImages": {
-                "Sand Beige": "../images/fleece-hoodie-sand.jpg"
-            },
-            "colors": [
-                {
-                    "nameFr": "Sand Beige",
-                    "nameAr": "بيج رملي",
-                    "hex": "#CBBBA0",
-                    "image": "../images/fleece-hoodie-sand.jpg"
-                }
-            ],
-            "stockByColorAndSize": {
-                "Sand Beige": {
-                    "S": 3,
-                    "M": 5,
-                    "L": 4,
-                    "XL": 2
-                }
-            },
-            "variants": {
-                "Sand Beige|S": 3,
-                "Sand Beige|M": 5,
-                "Sand Beige|L": 4,
-                "Sand Beige|XL": 2
-            },
-            "descFr": "Molleton gratt? ultra-doux dans une teinte sable intemporelle.",
-            "descAr": "فليس قطني فائق النعومة بلون رملي أنيق وخالد.",
-            "detailsFr": "? 100% Coton gratt? 380 GSM\n? ?paules tombantes\n? Poche kangourou",
-            "detailsAr": "• 100% قطن ناعم 380 غرام\n• أكتاف منسدلة\n• جيب أمامي"
-        },
-        {
-            "id": "quarterzip-hoodie-navy",
-            "titleFr": "Quarter-Zip Collared Fleece Sweatshirt ? Navy Blue",
-            "titleAr": "سويت شيرت بياقة وسحاب نصفي — أزرق كحلي",
-            "category": "Hoodies & Sweatshirts",
-            "gender": "Men",
-            "tag": "NEW",
-            "costPrice": 2650,
-            "price": 5400,
-            "oldPrice": null,
-            "images": [
-                "../images/quarterzip-hoodie-navy.jpg"
-            ],
-            "colorImages": {
-                "Navy Blue": "../images/quarterzip-hoodie-navy.jpg"
-            },
-            "colors": [
-                {
-                    "nameFr": "Navy Blue",
-                    "nameAr": "أزرق كحلي",
-                    "hex": "#1D2B44",
-                    "image": "../images/quarterzip-hoodie-navy.jpg"
-                }
-            ],
-            "stockByColorAndSize": {
-                "Navy Blue": {
-                    "S": 3,
-                    "M": 6,
-                    "L": 4,
-                    "XL": 2
-                }
-            },
-            "variants": {
-                "Navy Blue|S": 3,
-                "Navy Blue|M": 6,
-                "Navy Blue|L": 4,
-                "Navy Blue|XL": 2
-            },
-            "descFr": "Sweatshirt ? col polo zipp? en molleton ?pais structur?.",
-            "descAr": "سويت شيرت بياقة كلاسيكية وسحاب نصفي من القطن الثقيل.",
-            "detailsFr": "? Molleton 390 GSM\n? Col structur? zipp?\n? Coupe relaxed",
-            "detailsAr": "• قطن 390 غرام\n• ياقة بسحاب\n• قصة مريحة"
-        },
-        {
-            "id": "linen-overshirt",
-            "titleFr": "Tailored Linen Overshirt ? Forest & Navy",
-            "titleAr": "قميص علوي من الكتان المفصل — أخضر وكحلي",
-            "category": "Jackets",
-            "gender": "Men",
-            "tag": "NEW",
-            "costPrice": 4100,
-            "price": 7400,
-            "oldPrice": null,
-            "images": [
-                "../images/linen-overshirt-green.jpg",
-                "../images/linen-overshirt-navy.jpg"
-            ],
-            "colorImages": {
-                "Forest Green": "../images/linen-overshirt-green.jpg",
-                "Navy Blue": "../images/linen-overshirt-navy.jpg"
-            },
-            "colors": [
-                {
-                    "nameFr": "Forest Green",
-                    "nameAr": "أخضر غابي",
-                    "hex": "#2D4F3E",
-                    "image": "../images/linen-overshirt-green.jpg"
-                },
-                {
-                    "nameFr": "Navy Blue",
-                    "nameAr": "أزرق كحلي",
-                    "hex": "#1D2B44",
-                    "image": "../images/linen-overshirt-navy.jpg"
-                }
-            ],
-            "stockByColorAndSize": {
-                "Forest Green": {
-                    "S": 4,
-                    "M": 6,
-                    "L": 5,
-                    "XL": 2
-                },
-                "Navy Blue": {
-                    "S": 3,
-                    "M": 5,
-                    "L": 4,
-                    "XL": 2
-                }
-            },
-            "variants": {
-                "Forest Green|S": 4,
-                "Forest Green|M": 6,
-                "Forest Green|L": 5,
-                "Forest Green|XL": 2,
-                "Navy Blue|S": 3,
-                "Navy Blue|M": 5,
-                "Navy Blue|L": 4,
-                "Navy Blue|XL": 2
-            },
-            "descFr": "Surchemise en lin europ?en ?pais ? coupe tailleur structur?e et poches poitrine.",
-            "descAr": "قميص علوي من الكتان الأوروبي الفاخر بقصة مفصلة وجيوب أمامية.",
-            "detailsFr": "? 100% Lin europ?en 280 GSM\n? Boutons corne naturelle\n? Coupe droite structur?e",
-            "detailsAr": "• 100% كتان أوروبي 280 غرام\n• أزرار طبيعية\n• قصة مستقيمة"
-        },
-        {
-            "id": "merino-halfzip",
-            "titleFr": "Merino Wool Half-Zip Pullover ? Camel & Charcoal",
-            "titleAr": "كنزة صوف ميرينو بسحاب نصفي — كاميل وفحمي",
-            "category": "Tops",
-            "gender": "Men",
-            "tag": "BESTSELLER",
-            "costPrice": 4500,
-            "price": 8200,
-            "oldPrice": null,
-            "images": [
-                "../images/merino-halfzip-camel.jpg",
-                "../images/merino-halfzip-charcoal.jpg"
-            ],
-            "colorImages": {
-                "Camel Tan": "../images/merino-halfzip-camel.jpg",
-                "Charcoal Grey": "../images/merino-halfzip-charcoal.jpg"
-            },
-            "colors": [
-                {
-                    "nameFr": "Camel Tan",
-                    "nameAr": "كاميل",
-                    "hex": "#C19A6B",
-                    "image": "../images/merino-halfzip-camel.jpg"
-                },
-                {
-                    "nameFr": "Charcoal Grey",
-                    "nameAr": "رمادي فحمي",
-                    "hex": "#3A3D40",
-                    "image": "../images/merino-halfzip-charcoal.jpg"
-                }
-            ],
-            "stockByColorAndSize": {
-                "Camel Tan": {
-                    "S": 3,
-                    "M": 6,
-                    "L": 4,
-                    "XL": 2
-                },
-                "Charcoal Grey": {
-                    "S": 4,
-                    "M": 5,
-                    "L": 5,
-                    "XL": 3
-                }
-            },
-            "variants": {
-                "Camel Tan|S": 3,
-                "Camel Tan|M": 6,
-                "Camel Tan|L": 4,
-                "Camel Tan|XL": 2,
-                "Charcoal Grey|S": 4,
-                "Charcoal Grey|M": 5,
-                "Charcoal Grey|L": 5,
-                "Charcoal Grey|XL": 3
-            },
-            "descFr": "Pull en laine m?rinos extra-fine avec col zipp? en m?tal bross?.",
-            "descAr": "كنزة من صوف الميرينو الفاخر بياقة وسحاب معدني أنيق.",
-            "detailsFr": "? 100% Laine M?rinos extra-fine\n? Demi-zip m?tal YKK\n? Finitions bord-c?te",
-            "detailsAr": "• 100% صوف ميرينو ناعم\n• سحاب معدني متين\n• حواف مضلعة"
-        },
-        {
-            "id": "cargo-trousers",
-            "titleFr": "Relaxed Straight Cargo Trousers ? Stone & Black",
-            "titleAr": "بنطال كارغو مستقيم بقصة مريحة — بيج وأسود",
-            "category": "Bottoms",
-            "gender": "Men",
-            "tag": "NEW",
-            "costPrice": 3700,
-            "price": 6900,
-            "oldPrice": null,
-            "images": [
-                "../images/cargo-trousers-stone.jpg",
-                "../images/cargo-trousers-black.jpg"
-            ],
-            "colorImages": {
-                "Stone Beige": "../images/cargo-trousers-stone.jpg",
-                "Jet Black": "../images/cargo-trousers-black.jpg"
-            },
-            "colors": [
-                {
-                    "nameFr": "Stone Beige",
-                    "nameAr": "بيج حجري",
-                    "hex": "#D6CFC2",
-                    "image": "../images/cargo-trousers-stone.jpg"
-                },
-                {
-                    "nameFr": "Jet Black",
-                    "nameAr": "أسود فاحم",
-                    "hex": "#141414",
-                    "image": "../images/cargo-trousers-black.jpg"
-                }
-            ],
-            "stockByColorAndSize": {
-                "Stone Beige": {
-                    "S": 4,
-                    "M": 6,
-                    "L": 4,
-                    "XL": 2
-                },
-                "Jet Black": {
-                    "S": 5,
-                    "M": 7,
-                    "L": 5,
-                    "XL": 3
-                }
-            },
-            "variants": {
-                "Stone Beige|S": 4,
-                "Stone Beige|M": 6,
-                "Stone Beige|L": 4,
-                "Stone Beige|XL": 2,
-                "Jet Black|S": 5,
-                "Jet Black|M": 7,
-                "Jet Black|L": 5,
-                "Jet Black|XL": 3
-            },
-            "descFr": "Pantalon cargo minimaliste en serg? de coton lourd ? jambe droite.",
-            "descAr": "بنطال كارغو عصري من القطن الثقيل بقصة مستقيمة مريحة.",
-            "detailsFr": "? Serg? de coton lourd 340 GSM\n? Poches cargo plates\n? Coupe droite",
-            "detailsAr": "• قطن ثقيل 340 غرام\n• جيوب جانبية مسطحة\n• قصة مستقيمة"
-        },
-        {
-            "id": "boxy-crewneck",
-            "titleFr": "Heavyweight Boxy Crewneck Sweatshirt ? Burgundy & Ecru",
-            "titleAr": "سويت شيرت ثقيل بقصة عصرية واسعة — عنابي وإيكرو",
-            "category": "Hoodies & Sweatshirts",
-            "gender": "Men",
-            "tag": "BESTSELLER",
-            "costPrice": 3100,
-            "price": 5800,
-            "oldPrice": null,
-            "images": [
-                "../images/boxy-crewneck-burgundy.jpg",
-                "../images/boxy-crewneck-ecru.jpg"
-            ],
-            "colorImages": {
-                "Burgundy Wine": "../images/boxy-crewneck-burgundy.jpg",
-                "Off-White Ecru": "../images/boxy-crewneck-ecru.jpg"
-            },
-            "colors": [
-                {
-                    "nameFr": "Burgundy Wine",
-                    "nameAr": "عنابي داكن",
-                    "hex": "#5E1E28",
-                    "image": "../images/boxy-crewneck-burgundy.jpg"
-                },
-                {
-                    "nameFr": "Off-White Ecru",
-                    "nameAr": "أبيض إيكرو",
-                    "hex": "#F2EFE9",
-                    "image": "../images/boxy-crewneck-ecru.jpg"
-                }
-            ],
-            "stockByColorAndSize": {
-                "Burgundy Wine": {
-                    "S": 4,
-                    "M": 6,
-                    "L": 5,
-                    "XL": 2
-                },
-                "Off-White Ecru": {
-                    "S": 3,
-                    "M": 5,
-                    "L": 4,
-                    "XL": 2
-                }
-            },
-            "variants": {
-                "Burgundy Wine|S": 4,
-                "Burgundy Wine|M": 6,
-                "Burgundy Wine|L": 5,
-                "Burgundy Wine|XL": 2,
-                "Off-White Ecru|S": 3,
-                "Off-White Ecru|M": 5,
-                "Off-White Ecru|L": 4,
-                "Off-White Ecru|XL": 2
-            },
-            "descFr": "Sweatshirt boxy en molleton boucl? 420 GSM, ?paules tombantes.",
-            "descAr": "سويت شيرت ثقيل 420 غرام بأكتاف منسدلة وقصة مريحة.",
-            "detailsFr": "? Molleton 100% coton 420 GSM\n? Col c?tel? ?pais\n? Coupe boxy",
-            "detailsAr": "• قطن 420 غرام\n• ياقة مضلعة سميكة\n• قصة واسعة"
-        },
-        {
-            "id": "harrington-jacket",
-            "titleFr": "Cropped Boxy Harrington Jacket ? Black & Sand",
-            "titleAr": "جاكيت هارينغتون قصير بقصة واسعة — أسود ورملي",
-            "category": "Jackets",
-            "gender": "Men",
-            "tag": "NEW",
-            "costPrice": 3400,
-            "price": 7200,
-            "oldPrice": null,
-            "images": [
-                "../images/harrington-jacket.jpg",
-                "../images/harrington-jacket-sand.jpg"
-            ],
-            "colorImages": {
-                "Jet Black": "../images/harrington-jacket.jpg",
-                "Sand Beige": "../images/harrington-jacket-sand.jpg"
-            },
-            "colors": [
-                {
-                    "nameFr": "Jet Black",
-                    "nameAr": "أسود فاحم",
-                    "hex": "#111111",
-                    "image": "../images/harrington-jacket.jpg"
-                },
-                {
-                    "nameFr": "Sand Beige",
-                    "nameAr": "بيج رملي",
-                    "hex": "#CBBBA0",
-                    "image": "../images/harrington-jacket-sand.jpg"
-                }
-            ],
-            "stockByColorAndSize": {
-                "Jet Black": {
-                    "S": 3,
-                    "M": 5,
-                    "L": 4,
-                    "XL": 2
-                },
-                "Sand Beige": {
-                    "S": 2,
-                    "M": 4,
-                    "L": 3,
-                    "XL": 1
-                }
-            },
-            "variants": {
-                "Jet Black|S": 3,
-                "Jet Black|M": 5,
-                "Jet Black|L": 4,
-                "Jet Black|XL": 2,
-                "Sand Beige|S": 2,
-                "Sand Beige|M": 4,
-                "Sand Beige|L": 3,
-                "Sand Beige|XL": 1
-            },
-            "descFr": "Blouson court en serg? de coton d?perlant avec zip double curseur.",
-            "descAr": "جاكيت قصير من القطن المقاوم للماء بسحاب معدني مزدوج.",
-            "detailsFr": "? Serg? de coton d?perlant\n? Doublure coton ? carreaux discrets\n? Coupe boxy cropped",
-            "detailsAr": "• قطن مقاوم للماء\n• بطانة قطنية مريحة\n• قصة قصيرة واسعة"
-        },
-        {
-            "id": "merino-mockneck",
-            "titleFr": "Merino Mock-Neck Knit ? Espresso",
-            "titleAr": "كنزة صوف ميرينو بياقة مرتفعة — إسبريسو",
-            "category": "Knitwear",
-            "gender": "Men",
-            "tag": "NEW",
-            "costPrice": 2600,
-            "price": 5400,
-            "oldPrice": 6500,
-            "images": [
-                "../images/merino-mockneck.jpg"
-            ],
-            "colorImages": {
-                "Espresso": "../images/merino-mockneck.jpg"
-            },
-            "colors": [
-                {
-                    "nameFr": "Espresso",
-                    "nameAr": "بني إسبريسو",
-                    "hex": "#3B2820",
-                    "image": "../images/merino-mockneck.jpg"
-                }
-            ],
-            "stockByColorAndSize": {
-                "Espresso": {
-                    "S": 3,
-                    "M": 5,
-                    "L": 4,
-                    "XL": 2
-                }
-            },
-            "variants": {
-                "Espresso|S": 3,
-                "Espresso|M": 5,
-                "Espresso|L": 4,
-                "Espresso|XL": 2
-            },
-            "descFr": "Maille fine en laine m?rinos extra-douce ? col chemin?e structur?.",
-            "descAr": "تريكو ناعم من صوف الميرينو بياقة مرتفعة أنيقة.",
-            "detailsFr": "? 100% Laine M?rinos\n? Col chemin?e c?tel?\n? Lavage ? la main",
-            "detailsAr": "• 100% صوف ميرينو\n• ياقة مرتفعة مضلعة\n• غسيل يدوي"
-        },
-        {
-            "id": "linen-camp-shirt",
-            "titleFr": "Relaxed Linen Camp Shirt ? Ivory & Poplin",
-            "titleAr": "قميص كتان بياقة مفتوحة — عاجي",
-            "category": "Tops",
-            "gender": "Men",
-            "tag": "NEW",
-            "costPrice": 1800,
-            "price": 3900,
-            "oldPrice": null,
-            "images": [
-                "../images/linen-camp-shirt.jpg",
-                "../images/poplin-ivory.jpg"
-            ],
-            "colorImages": {
-                "Ivory": "../images/linen-camp-shirt.jpg",
-                "Poplin Ivory": "../images/poplin-ivory.jpg"
-            },
-            "colors": [
-                {
-                    "nameFr": "Ivory",
-                    "nameAr": "عاجي",
-                    "hex": "#F4EFE6",
-                    "image": "../images/linen-camp-shirt.jpg"
-                },
-                {
-                    "nameFr": "Poplin Ivory",
-                    "nameAr": "بوبلين عاجي",
-                    "hex": "#EDE8DF",
-                    "image": "../images/poplin-ivory.jpg"
-                }
-            ],
-            "stockByColorAndSize": {
-                "Ivory": {
-                    "S": 5,
-                    "M": 7,
-                    "L": 4,
-                    "XL": 2
-                },
-                "Poplin Ivory": {
-                    "S": 3,
-                    "M": 4,
-                    "L": 3,
-                    "XL": 1
-                }
-            },
-            "variants": {
-                "Ivory|S": 5,
-                "Ivory|M": 7,
-                "Ivory|L": 4,
-                "Ivory|XL": 2,
-                "Poplin Ivory|S": 3,
-                "Poplin Ivory|M": 4,
-                "Poplin Ivory|L": 3,
-                "Poplin Ivory|XL": 1
-            },
-            "descFr": "Lin lav? respirant ? col cubain et coupe d?contract?e estivale.",
-            "descAr": "كتان مغسول مسامي بياقة مفتوحة وقصة صيفية مريحة.",
-            "detailsFr": "? 100% Lin europ?en lav?\n? Boutons en nacre naturelle\n? Coupe relaxed",
-            "detailsAr": "• 100% كتان أوروبي مغسول\n• أزرار صدف طبيعي\n• قصة مريحة"
-        },
-        {
-            "id": "selvedge-denim",
-            "titleFr": "Raw Selvedge Straight Denim ? Indigo",
-            "titleAr": "جينز سيلفيدج خام بقصة مستقيمة — نيلي",
-            "category": "Bottoms",
-            "gender": "Men",
-            "tag": "BESTSELLER",
-            "costPrice": 4300,
-            "price": 7900,
-            "oldPrice": null,
-            "images": [
-                "../images/selvedge-denim-indigo.jpg"
-            ],
-            "colorImages": {
-                "Washed Indigo": "../images/selvedge-denim-indigo.jpg"
-            },
-            "colors": [
-                {
-                    "nameFr": "Washed Indigo",
-                    "nameAr": "نيلي مغسول",
-                    "hex": "#263B54",
-                    "image": "../images/selvedge-denim-indigo.jpg"
-                }
-            ],
-            "stockByColorAndSize": {
-                "Washed Indigo": {
-                    "S": 3,
-                    "M": 5,
-                    "L": 5,
-                    "XL": 2
-                }
-            },
-            "variants": {
-                "Washed Indigo|S": 3,
-                "Washed Indigo|M": 5,
-                "Washed Indigo|L": 5,
-                "Washed Indigo|XL": 2
-            },
-            "descFr": "Denim selvedge japonais 13.5 oz ? jambe droite structur?e.",
-            "descAr": "دنيم ياباني خام بوزن 13.5 أونصة وقصة مستقيمة.",
-            "detailsFr": "? 100% Coton Selvedge 13.5 oz\n? Coutures renforc?es\n? Coupe droite classique",
-            "detailsAr": "• 100% قطن سيلفيدج\n• خياطة متينة\n• قصة مستقيمة كلاسيكية"
-        },
-        {
-            "id": "trench-coat",
-            "titleFr": "Technical Trench Coat ? Obsidian",
-            "titleAr": "معطف ترنش تقني — أسود أوبسيديان",
-            "category": "Jackets",
-            "gender": "Men",
-            "tag": "NEW",
-            "costPrice": 4800,
-            "price": 9800,
-            "oldPrice": 11900,
-            "images": [
-                "../images/trench-coat.jpg"
-            ],
-            "colorImages": {
-                "Obsidian": "../images/trench-coat.jpg"
-            },
-            "colors": [
-                {
-                    "nameFr": "Obsidian",
-                    "nameAr": "أسود داكن",
-                    "hex": "#111111",
-                    "image": "../images/trench-coat.jpg"
-                }
-            ],
-            "stockByColorAndSize": {
-                "Obsidian": {
-                    "S": 2,
-                    "M": 4,
-                    "L": 3,
-                    "XL": 1
-                }
-            },
-            "variants": {
-                "Obsidian|S": 2,
-                "Obsidian|M": 4,
-                "Obsidian|L": 3,
-                "Obsidian|XL": 1
-            },
-            "descFr": "Trench long en gabardine technique imperm?able avec fente dorsale.",
-            "descAr": "معطف ترنش طويل مقاوم للماء بقصة معمارية أنيقة.",
-            "detailsFr": "? Gabardine technique d?perlante\n? Ceinture ton sur ton amovible\n? Coupe longue",
-            "detailsAr": "• قماش غاباردين مقاوم للماء\n• حزام قابل للإزالة\n• قصة طويلة"
-        },
-        {
-            "id": "ribbed-tank-pack",
-            "titleFr": "Ribbed Tank 2-Pack ? Black & White",
-            "titleAr": "طقم 2 تانك توب مضلع — أسود وأبيض",
-            "category": "Tops",
-            "gender": "Men",
-            "tag": "BESTSELLER",
+            "descFr": "Harmonie de 12 fards mats veloutés, nacrés et pailletés aux tons rose quartz, champagne et prune couture.",
+            "descAr": "تشكيلة من 12 ظل عيون مطفي ولامع بدرجات الروز كوارتز والشامبانيا والبرقوقي.",
+            "detailsFr": "• 12 teintes ultra-pigmentées et faciles à estomper\n• Miroir panoramique intégré\n• Sans parabènes",
+            "detailsAr": "• 12 درجة غنية سهلة الدمج\n• مرآة مدمجة أنيقة\n• خالية من البارابين"
+      },
+      {
+            "id": "veloura-blush-liquide",
+            "titleFr": "Blush Liquide Joues de Soie",
+            "titleAr": "بلاشر سائل حريري للخدود",
+            "category": "Teint",
+            "subCategory": "TEINT & ÉCLAT",
+            "gender": "Women",
+            "productType": "makeup",
+            "tag": "Tendance",
             "costPrice": 1200,
-            "price": 2600,
-            "oldPrice": 3200,
-            "images": [
-                "../images/wool-blazer.jpg"
-            ],
-            "colorImages": {
-                "Black & White": "../images/wool-blazer.jpg"
-            },
-            "colors": [
-                {
-                    "nameFr": "Black & White",
-                    "nameAr": "أسود وأبيض",
-                    "hex": "#141414",
-                    "image": "../images/wool-blazer.jpg"
-                }
-            ],
-            "stockByColorAndSize": {
-                "Black & White": {
-                    "S": 6,
-                    "M": 8,
-                    "L": 6,
-                    "XL": 4
-                }
-            },
-            "variants": {
-                "Black & White|S": 6,
-                "Black & White|M": 8,
-                "Black & White|L": 6,
-                "Black & White|XL": 4
-            },
-            "descFr": "Lot de 2 d?bardeurs en coton c?tel? extensible haute tenue.",
-            "descAr": "عبوة من قطعتين من القميص الداخلي المضلع عالي الجودة.",
-            "detailsFr": "? 95% Coton peign?, 5% ?lasthanne\n? Lot de 2 pi?ces\n? Coupe ajust?e",
-            "detailsAr": "• 95% قطن ممشط، 5% إيلاستين\n• قطعتان\n• قصة متناسقة"
-        },
-        {
-            "id": "penny-loafers",
-            "titleFr": "Suede Penny Loafers ? Espresso",
-            "titleAr": "حذاء لوفرز من الجلد المدبوغ — إسبريسو",
-            "category": "Bottoms",
-            "gender": "Men",
-            "tag": "BESTSELLER",
-            "costPrice": 4200,
-            "price": 8500,
+            "price": 2400,
             "oldPrice": null,
+            "sizes": [
+                  "15 ml"
+            ],
             "images": [
-                "../images/penny-loafers.jpg"
+                  "../images/prod-blush-liquide.jpg"
             ],
             "colorImages": {
-                "Espresso": "../images/penny-loafers.jpg"
+                  "Pétale Rose 01": "../images/prod-blush-liquide.jpg",
+                  "Pêche Lumière 02": "../images/prod-blush-liquide.jpg",
+                  "Bois de Rose 03": "../images/prod-blush-liquide.jpg"
             },
             "colors": [
-                {
-                    "nameFr": "Espresso",
-                    "nameAr": "إسبريسو",
-                    "hex": "#3B2820",
-                    "image": "../images/penny-loafers.jpg"
-                }
+                  {
+                        "nameFr": "Pétale Rose 01",
+                        "nameAr": "بتلة وردية 01",
+                        "hex": "#EC4899",
+                        "image": "../images/prod-blush-liquide.jpg"
+                  },
+                  {
+                        "nameFr": "Pêche Lumière 02",
+                        "nameAr": "خوخي مشرق 02",
+                        "hex": "#F4978E",
+                        "image": "../images/prod-blush-liquide.jpg"
+                  },
+                  {
+                        "nameFr": "Bois de Rose 03",
+                        "nameAr": "خشب الورد 03",
+                        "hex": "#B56576",
+                        "image": "../images/prod-blush-liquide.jpg"
+                  }
             ],
             "stockByColorAndSize": {
-                "Espresso": {
-                    "S": 3,
-                    "M": 4,
-                    "L": 4,
-                    "XL": 2
-                }
+                  "Pétale Rose 01": {
+                        "15 ml": 15
+                  },
+                  "Pêche Lumière 02": {
+                        "15 ml": 12
+                  },
+                  "Bois de Rose 03": {
+                        "15 ml": 10
+                  }
             },
             "variants": {
-                "Espresso|S": 3,
-                "Espresso|M": 4,
-                "Espresso|L": 4,
-                "Espresso|XL": 2
+                  "Pétale Rose 01|15 ml": 15,
+                  "Pêche Lumière 02|15 ml": 12,
+                  "Bois de Rose 03|15 ml": 10
             },
-            "descFr": "Mocassins penny en cuir su?d? souple avec semelle cousue Blake.",
-            "descAr": "حذاء لوفرز كلاسيكي من الجلد الطبيعي المدبوغ بنعل متين.",
-            "detailsFr": "? 100% Cuir su?d? italien\n? Doublure cuir respirante\n? Tailles S(40) M(41-42) L(43) XL(44)",
-            "detailsAr": "• 100% جلد طبيعي\n• بطانة جلدية مريحة\n• المقاسات S(40) M(41-42) L(43) XL(44)"
-        },
-        {
-            "id": "canvas-tote",
-            "titleFr": "Structured Canvas Tote ? Ecru",
-            "titleAr": "حقيبة يد كانفاس هيكلية — إيكرو",
-            "category": "Tops",
-            "gender": "Men",
-            "tag": "NEW",
-            "costPrice": 1500,
-            "price": 3200,
-            "oldPrice": null,
-            "images": [
-                "../images/canvas-tote.jpg"
-            ],
-            "colorImages": {
-                "Ecru": "../images/canvas-tote.jpg"
-            },
-            "colors": [
-                {
-                    "nameFr": "Ecru",
-                    "nameAr": "إيكرو",
-                    "hex": "#EDE8DF",
-                    "image": "../images/canvas-tote.jpg"
-                }
-            ],
-            "stockByColorAndSize": {
-                "Ecru": {
-                    "S": 5,
-                    "M": 5,
-                    "L": 5,
-                    "XL": 5
-                }
-            },
-            "variants": {
-                "Ecru|S": 5,
-                "Ecru|M": 5,
-                "Ecru|L": 5,
-                "Ecru|XL": 5
-            },
-            "descFr": "Cabas architectural en toile de coton ?paisse 18 oz avec poche int?rieure.",
-            "descAr": "حقيبة كانفاس سميكة 18 أونصة بتصميم بسيط وجيب داخلي.",
-            "detailsFr": "? Toile coton 18 oz\n? Anses renforc?es\n? Format ordinateur 16 pouces",
-            "detailsAr": "• قماش كانفاس سميك\n• مقابض معززة\n• يتسع لحاسوب 16 بوصة"
-        },
-        {
-            "id": "cashmere-beanie",
-            "titleFr": "Cashmere Beanie ? Charcoal",
-            "titleAr": "قبعة شتوية كشمير — فحمي",
-            "category": "Knitwear",
-            "gender": "Men",
-            "tag": "BESTSELLER",
+            "descFr": "Blush liquide aérien à texture soyeuse qui fusionne avec la peau pour un effet bonne mine lumineux longue tenue.",
+            "descAr": "بلاشر سائل خفيف بملمس حريري يندمج مع البشرة لإشراقة طبيعية تدوم طويلاً.",
+            "detailsFr": "• Texture sérum ultra-légère modulable\n• Tenue 16h sans migrer\n• Flacon 15 ml avec embout mousse",
+            "detailsAr": "• قوام سيروم خفيف قابل للتدرج\n• ثبات يدوم 16 ساعة\n• عبوة 15 مل مع أداة تطبيق ناعمة"
+      },
+      {
+            "id": "veloura-mascara-intense",
+            "titleFr": "Mascara Volume & Courbe Intense",
+            "titleAr": "ماسكارا تكثيف وتقويس مكثف",
+            "category": "Yeux",
+            "subCategory": "REGARD & YEUX",
+            "gender": "Women",
+            "productType": "makeup",
+            "tag": "Tendance",
             "costPrice": 950,
-            "price": 2100,
-            "oldPrice": 2600,
+            "price": 1950,
+            "oldPrice": null,
+            "sizes": [
+                  "10 ml"
+            ],
             "images": [
-                "../images/cashmere-beanie.jpg"
+                  "../images/prod-mascara.jpg"
             ],
             "colorImages": {
-                "Charcoal": "../images/cashmere-beanie.jpg"
+                  "Noir Carbone 01": "../images/prod-mascara.jpg",
+                  "Brun Profond 02": "../images/prod-mascara.jpg"
             },
             "colors": [
-                {
-                    "nameFr": "Charcoal",
-                    "nameAr": "فحمي",
-                    "hex": "#2E3033",
-                    "image": "../images/cashmere-beanie.jpg"
-                }
+                  {
+                        "nameFr": "Noir Carbone 01",
+                        "nameAr": "أسود فاحم 01",
+                        "hex": "#111111",
+                        "image": "../images/prod-mascara.jpg"
+                  },
+                  {
+                        "nameFr": "Brun Profond 02",
+                        "nameAr": "بني داكن 02",
+                        "hex": "#4A3228",
+                        "image": "../images/prod-mascara.jpg"
+                  }
             ],
             "stockByColorAndSize": {
-                "Charcoal": {
-                    "S": 6,
-                    "M": 6,
-                    "L": 6,
-                    "XL": 6
-                }
+                  "Noir Carbone 01": {
+                        "10 ml": 20
+                  },
+                  "Brun Profond 02": {
+                        "10 ml": 10
+                  }
             },
             "variants": {
-                "Charcoal|S": 6,
-                "Charcoal|M": 6,
-                "Charcoal|L": 6,
-                "Charcoal|XL": 6
+                  "Noir Carbone 01|10 ml": 20,
+                  "Brun Profond 02|10 ml": 10
             },
-            "descFr": "Bonnet c?tel? p?cheur en m?lange laine et cachemire doux.",
-            "descAr": "قبعة شتوية مضلعة من مزيج الصوف والكشمير الناعم.",
-            "detailsFr": "? 70% Laine M?rinos, 30% Cachemire\n? Revers ajustable\n? Taille unique extensible",
-            "detailsAr": "• 70% صوف ميرينو، 30% كشمير\n• حافة قابلة للطي\n• مقاس مرن"
-        }
-    ];
+            "descFr": "Mascara volume spectaculaire et courbe déployée sans paquets grâce à sa brosse sablier haute précision.",
+            "descAr": "ماسكارا تمنح الرموش حجماً مذهلاً وتقويساً أنيقاً دون تكتل بفضل الفرشاة الدقيقة.",
+            "detailsFr": "• Pigments noir intense ou brun profond\n• Enrichi en huile de ricin fortifiante\n• Résistant à l'humidité",
+            "detailsAr": "• أصباغ سوداء أو بنية غنية\n• غنية بزيت الخروع المقوي للرموش\n• مقاومة للرطوبة"
+      },
+      {
+            "id": "veloura-correcteur-lumiere",
+            "titleFr": "Correcteur Haute Couvrance Lumière",
+            "titleAr": "كونسيلر تغطية عالية وإشراقة",
+            "category": "Teint",
+            "subCategory": "TEINT & ÉCLAT",
+            "gender": "Women",
+            "productType": "makeup",
+            "tag": "Nouveau",
+            "costPrice": 1050,
+            "price": 2100,
+            "oldPrice": null,
+            "sizes": [
+                  "10 ml"
+            ],
+            "images": [
+                  "../images/prod-correcteur.jpg"
+            ],
+            "colorImages": {
+                  "Ivory 01": "../images/prod-correcteur.jpg",
+                  "Beige Sable 02": "../images/prod-correcteur.jpg",
+                  "Warm Honey 03": "../images/prod-correcteur.jpg"
+            },
+            "colors": [
+                  {
+                        "nameFr": "Ivory 01",
+                        "nameAr": "عاجي 01",
+                        "hex": "#F5DFD0",
+                        "image": "../images/prod-correcteur.jpg"
+                  },
+                  {
+                        "nameFr": "Beige Sable 02",
+                        "nameAr": "بيج رملي 02",
+                        "hex": "#E5C1A1",
+                        "image": "../images/prod-correcteur.jpg"
+                  },
+                  {
+                        "nameFr": "Warm Honey 03",
+                        "nameAr": "عسلي دافئ 03",
+                        "hex": "#D1A07A",
+                        "image": "../images/prod-correcteur.jpg"
+                  }
+            ],
+            "stockByColorAndSize": {
+                  "Ivory 01": {
+                        "10 ml": 14
+                  },
+                  "Beige Sable 02": {
+                        "10 ml": 18
+                  },
+                  "Warm Honey 03": {
+                        "10 ml": 12
+                  }
+            },
+            "variants": {
+                  "Ivory 01|10 ml": 14,
+                  "Beige Sable 02|10 ml": 18,
+                  "Warm Honey 03|10 ml": 12
+            },
+            "descFr": "Anti-cernes crémeux haute couvrance qui illumine le regard sans filer dans les ridules.",
+            "descAr": "خافي عيوب كريمي عالي التغطية يضيء منطقة العين دون أن يتجمع في الخطوط الدقيقة.",
+            "detailsFr": "• Formule lissante sans effet matière\n• Tenue 24h anti-cernes & imperfections\n• Flacon 10 ml",
+            "detailsAr": "• تركيبة ناعمة لا تتكتل\n• ثبات 24 ساعة للهالات والعيوب\n• عبوة 10 مل"
+      },
+      {
+            "id": "veloura-huile-levres",
+            "titleFr": "Huile à Lèvres Brillance Miroir",
+            "titleAr": "زيت شفاه بلمعان مرآتي",
+            "category": "Lèvres",
+            "subCategory": "LÈVRES VELOURS",
+            "gender": "Women",
+            "productType": "makeup",
+            "tag": "Nouveau",
+            "costPrice": 850,
+            "price": 1800,
+            "oldPrice": null,
+            "sizes": [
+                  "8 ml"
+            ],
+            "images": [
+                  "../images/prod-huile-levres.jpg"
+            ],
+            "colorImages": {
+                  "Rose Cristal 01": "../images/prod-huile-levres.jpg",
+                  "Framboise 02": "../images/prod-rouge-mat.jpg",
+                  "Miel Doré 03": "../images/prod-huile-levres.jpg"
+            },
+            "colors": [
+                  {
+                        "nameFr": "Rose Cristal 01",
+                        "nameAr": "وردي كريستال 01",
+                        "hex": "#F472B6",
+                        "image": "../images/prod-huile-levres.jpg"
+                  },
+                  {
+                        "nameFr": "Framboise 02",
+                        "nameAr": "توت وردي 02",
+                        "hex": "#E11D74",
+                        "image": "../images/prod-rouge-mat.jpg"
+                  },
+                  {
+                        "nameFr": "Miel Doré 03",
+                        "nameAr": "عسل ذهبي 03",
+                        "hex": "#E9B872",
+                        "image": "../images/prod-huile-levres.jpg"
+                  }
+            ],
+            "stockByColorAndSize": {
+                  "Rose Cristal 01": {
+                        "8 ml": 16
+                  },
+                  "Framboise 02": {
+                        "8 ml": 18
+                  },
+                  "Miel Doré 03": {
+                        "8 ml": 12
+                  }
+            },
+            "variants": {
+                  "Rose Cristal 01|8 ml": 16,
+                  "Framboise 02|8 ml": 18,
+                  "Miel Doré 03|8 ml": 12
+            },
+            "descFr": "Soin huile à lèvres nourrissant au fini gloss miroir non collant, infusé aux huiles de jojoba et framboise.",
+            "descAr": "زيت مرطب للشفاه بلمعان مرآتي غير لزج، غني بزيوت الجوجوبا والتوت.",
+            "detailsFr": "• Hydratation intense et effet repulpant\n• Texture non collante parfumée\n• Flacon 8 ml",
+            "detailsAr": "• ترطيب عميق ومظهر ممتلئ\n• قوام غير لزج برائحة لطيفة\n• عبوة 8 مل"
+      },
+      {
+            "id": "veloura-coffret-pinceaux",
+            "titleFr": "Coffret 8 Pinceaux Professionnels Rose Gold",
+            "titleAr": "طقم 8 فرش مكياج احترافية روز غولد",
+            "category": "Coffrets",
+            "subCategory": "COFFRETS & OUTILS",
+            "gender": "Women",
+            "productType": "makeup",
+            "tag": "Tendance",
+            "costPrice": 2000,
+            "price": 3900,
+            "oldPrice": 4600,
+            "sizes": [
+                  "8 Pinceaux"
+            ],
+            "images": [
+                  "../images/prod-coffret-pinceaux.jpg"
+            ],
+            "colorImages": {
+                  "Rose Gold 01": "../images/prod-coffret-pinceaux.jpg",
+                  "Noir & Or 02": "../images/prod-coffret-pinceaux.jpg"
+            },
+            "colors": [
+                  {
+                        "nameFr": "Rose Gold 01",
+                        "nameAr": "روز غولد 01",
+                        "hex": "#E19898",
+                        "image": "../images/prod-coffret-pinceaux.jpg"
+                  },
+                  {
+                        "nameFr": "Noir & Or 02",
+                        "nameAr": "أسود وذهبي 02",
+                        "hex": "#222222",
+                        "image": "../images/prod-coffret-pinceaux.jpg"
+                  }
+            ],
+            "stockByColorAndSize": {
+                  "Rose Gold 01": {
+                        "8 Pinceaux": 15
+                  },
+                  "Noir & Or 02": {
+                        "8 Pinceaux": 10
+                  }
+            },
+            "variants": {
+                  "Rose Gold 01|8 Pinceaux": 15,
+                  "Noir & Or 02|8 Pinceaux": 10
+            },
+            "descFr": "Set complet de 8 pinceaux professionnels en fibres synthétiques ultra-douces avec pochette velours de voyage.",
+            "descAr": "مجموعة متكاملة من 8 فرش مكياج احترافية بألياف صناعية فائقة النعومة مع حقيبة مخملية.",
+            "detailsFr": "• 8 pinceaux teint, blush, yeux et lèvres\n• Poils vegan haute densité sans perte\n• Trousse velours incluse",
+            "detailsAr": "• 8 فرش للوجه، البلاشر، العيون والشفاه\n• شعيرات ناعمة عالية الكثافة\n• حقيبة مخملية مشمولة"
+      },
+      {
+            "id": "veloura-fixateur",
+            "titleFr": "Brume Fixatrice Matifiante Rose",
+            "titleAr": "بخاخ مثبت للمكياج بماء الورد",
+            "category": "Coffrets",
+            "subCategory": "COFFRETS & OUTILS",
+            "gender": "Women",
+            "productType": "makeup",
+            "tag": "Nouveau",
+            "costPrice": 1150,
+            "price": 2300,
+            "oldPrice": null,
+            "sizes": [
+                  "100 ml"
+            ],
+            "images": [
+                  "../images/prod-fixateur.jpg"
+            ],
+            "colorImages": {
+                  "Rose Infusion": "../images/prod-fixateur.jpg"
+            },
+            "colors": [
+                  {
+                        "nameFr": "Rose Infusion",
+                        "nameAr": "خلاصة الورد",
+                        "hex": "#F472B6",
+                        "image": "../images/prod-fixateur.jpg"
+                  }
+            ],
+            "stockByColorAndSize": {
+                  "Rose Infusion": {
+                        "100 ml": 16
+                  }
+            },
+            "variants": {
+                  "Rose Infusion|100 ml": 16
+            },
+            "descFr": "Brume fixatrice ultra-fine infusée à l'eau de rose pour fixer le maquillage 16h sans brillance.",
+            "descAr": "رذاذ مثبت فائق النعومة بخلاصة ماء الورد لتثبيت المكياج 16 ساعة دون لمعان.",
+            "detailsFr": "• Tenue 16h sans transfert\n• Eau de rose apaisante & sans alcool\n• Vaporisateur brume fine 100 ml",
+            "detailsAr": "• ثبات 16 ساعة دون تلطخ\n• ماء ورد مهدئ وخالٍ من الكحول\n• عبوة 100 مل"
+      },
+      {
+            "id": "veloura-poudre",
+            "titleFr": "Poudre Libre Translucide Velours",
+            "titleAr": "بودرة تثبيت شفافة مخملية",
+            "category": "Teint",
+            "subCategory": "TEINT & ÉCLAT",
+            "gender": "Women",
+            "productType": "makeup",
+            "tag": "Tendance",
+            "costPrice": 1450,
+            "price": 2800,
+            "oldPrice": null,
+            "sizes": [
+                  "18 g"
+            ],
+            "images": [
+                  "../images/prod-duo-poudre.jpg"
+            ],
+            "colorImages": {
+                  "Translucide 01": "../images/prod-duo-poudre.jpg",
+                  "Banane Douce 02": "../images/prod-duo-poudre.jpg"
+            },
+            "colors": [
+                  {
+                        "nameFr": "Translucide 01",
+                        "nameAr": "شفافة 01",
+                        "hex": "#FAF3EB",
+                        "image": "../images/prod-duo-poudre.jpg"
+                  },
+                  {
+                        "nameFr": "Banane Douce 02",
+                        "nameAr": "بنانا ناعمة 02",
+                        "hex": "#F2DFB6",
+                        "image": "../images/prod-duo-poudre.jpg"
+                  }
+            ],
+            "stockByColorAndSize": {
+                  "Translucide 01": {
+                        "18 g": 14
+                  },
+                  "Banane Douce 02": {
+                        "18 g": 11
+                  }
+            },
+            "variants": {
+                  "Translucide 01|18 g": 14,
+                  "Banane Douce 02|18 g": 11
+            },
+            "descFr": "Poudre libre soyeuse floutante livrée avec sa houppette velours pour matifier le teint sans effet plâtre.",
+            "descAr": "بودرة حرة ناعمة تمنح البشرة مظهراً مخملياً وتثبت المكياج مع إسفنجة مخملية.",
+            "detailsFr": "• Grain micronisé effet flouteur\n• Houppette velours incluse\n• Boîtier 18 g avec tamis",
+            "detailsAr": "• حبيبات دقيقة لإخفاء المسام\n• إسفنجة مخملية مرفقة\n• عبوة 18 غ"
+      }
+];
 
     const DEFAULT_ORDERS = [
       {
@@ -1564,7 +961,7 @@
     // Seed shared localStorage keys ONLY if they do not exist yet, and merge new multi-color defaults
     function normalizeAdminProduct(prod) {
       const defMatch = DEFAULT_PRODUCTS.find((d) => d.id === prod.id) || DEFAULT_PRODUCTS[0];
-      const defImg = (defMatch && defMatch.images && defMatch.images[0]) || "../images/oversized-tee.jpg";
+      const defImg = (defMatch && defMatch.images && defMatch.images[0]) || "../images/prod-rouge-mat.jpg";
       if (!Array.isArray(prod.images) || prod.images.length === 0) {
         prod.images = [...defMatch.images];
       } else {
@@ -1590,7 +987,8 @@
 
     (function bootstrapAdminProducts() {
       const existing = readStorage(KEYS.PRODUCTS, null);
-      if (!existing || !Array.isArray(existing) || existing.length === 0) {
+      const isLegacyMenswear = Array.isArray(existing) && (existing.some((p) => p.id === "oversized-tee" || p.id === "veloura-robe-satinee" || String(p.id || "").startsWith("ns-men-") || (Array.isArray(p.images) && p.images.some((u) => String(u).includes("unsplash.com")))) || !existing.some((p) => p.id === "veloura-fixateur") || existing.some((p) => Array.isArray(p.images) && p.images.some((u) => String(u).includes("prod-rouge-mat.jpg"))));
+      if (!existing || !Array.isArray(existing) || existing.length === 0 || isLegacyMenswear) {
         writeStorage(KEYS.PRODUCTS, DEFAULT_PRODUCTS.map(normalizeAdminProduct));
       } else {
         const byId = new Map(existing.map((p) => [p.id, p]));
@@ -1685,7 +1083,7 @@
       const rtdb = getFirebaseDb();
       if (!rtdb) return;
 
-      rtdb.ref("noir_studio/products").on("value", (snap) => {
+      rtdb.ref("stores/veloura/products").on("value", (snap) => {
         const val = snap.val();
         if (Array.isArray(val) && val.length > 0) {
           const hadBroken = val.some((p) =>
@@ -1695,16 +1093,16 @@
           adminState.products = val.map(normalizeAdminProduct);
           try { localStorage.setItem(KEYS.PRODUCTS, JSON.stringify(adminState.products)); } catch {}
           if (hadBroken) {
-            rtdb.ref("noir_studio/products").set(adminState.products).catch(() => {});
+            rtdb.ref("stores/veloura/products").set(adminState.products).catch(() => {});
           }
           syncAdminShell();
           renderAdminViewport();
         } else if (val === null) {
-          rtdb.ref("noir_studio/products").set(adminState.products);
+          rtdb.ref("stores/veloura/products").set(adminState.products);
         }
       });
 
-      rtdb.ref("noir_studio/orders").on("value", (snap) => {
+      rtdb.ref("stores/veloura/orders").on("value", (snap) => {
         const val = snap.val();
         if (val && typeof val === "object") {
           const list = [];
@@ -1725,7 +1123,7 @@
         }
       });
 
-      rtdb.ref("noir_studio/settings").on("value", (snap) => {
+      rtdb.ref("stores/veloura/settings").on("value", (snap) => {
         const val = snap.val();
         if (val && typeof val === "object") {
           adminState.settings = val;
@@ -1733,11 +1131,11 @@
           syncAdminShell();
           renderAdminViewport();
         } else if (val === null) {
-          rtdb.ref("noir_studio/settings").set(adminState.settings);
+          rtdb.ref("stores/veloura/settings").set(adminState.settings);
         }
       });
 
-      rtdb.ref("noir_studio/promo_codes").on("value", (snap) => {
+      rtdb.ref("stores/veloura/promo_codes").on("value", (snap) => {
         const val = snap.val();
         if (val && typeof val === "object") {
           adminState.promoCodes = val;
@@ -1745,11 +1143,11 @@
           syncAdminShell();
           if (adminState.activeTab === "promoCodes") renderAdminViewport();
         } else if (val === null) {
-          rtdb.ref("noir_studio/promo_codes").set(adminState.promoCodes);
+          rtdb.ref("stores/veloura/promo_codes").set(adminState.promoCodes);
         }
       });
 
-      rtdb.ref("noir_studio/buy_records").on("value", (snap) => {
+      rtdb.ref("stores/veloura/buy_records").on("value", (snap) => {
         const val = snap.val();
         if (Array.isArray(val)) {
           adminState.buyRecords = val;
@@ -1867,7 +1265,7 @@
       const area = document.getElementById("toast-area");
       const el = document.createElement("div");
       el.className = `toast-item pointer-events-auto px-4 py-3 text-xs font-medium tracking-wide shadow-lg border animate-view flex items-center justify-between gap-2 ${
-        isError ? "bg-[#B91C1C] text-white border-[#B91C1C]" : "bg-[#111111] text-white border-[#111111]"
+        isError ? "bg-[#B91C1C] text-white border-[#B91C1C]" : "bg-[#E11D74] hover:bg-[#BE185D] text-white border-[#111111]"
       }`;
       const undoBtnHtml =
         withUndo && adminState.historyStack.length > 0
@@ -1971,7 +1369,7 @@
         el.textContent = t(el.getAttribute("data-i18n"));
       });
 
-      document.getElementById("header-brand-title").textContent = "BLACK CODE EDITOR";
+      document.getElementById("header-brand-title").textContent = "VELOURA ADMIN";
 
       const lockBtn = document.getElementById("lock-header-btn");
       const undoBtn = document.getElementById("undo-header-btn");
@@ -2028,8 +1426,8 @@
               onclick="setActiveTab('${tb.id}')"
               class="px-3.5 py-2 text-xs font-semibold uppercase tracking-wider whitespace-nowrap border transition flex items-center gap-2 ${
                 isActive
-                  ? "bg-[#111111] text-white border-[#111111]"
-                  : "bg-white text-[#111111] border-[#E5E5E5] hover:border-[#111111]"
+                  ? "bg-[#E11D74] hover:bg-[#BE185D] text-white border-[#111111]"
+                  : "bg-white text-[#111111] border-[#E5E5E5] hover:border-[#E11D74]"
               }"
             >
               <span>${tb.label}</span>
@@ -2055,11 +1453,11 @@
      *************************************************************************/
     function renderPinLockScreen() {
       return `
-        <div class="min-h-[calc(100vh-4rem)] bg-[#111111] text-white flex items-center justify-center px-4 py-12">
+        <div class="min-h-[calc(100vh-4rem)] bg-[#E11D74] hover:bg-[#BE185D] text-white flex items-center justify-center px-4 py-12">
           <div class="animate-view w-full max-w-sm text-center space-y-6">
             <div class="space-y-3">
-              <img src="../images/black-code-white.png" alt="BLACK CODE" class="mx-auto object-contain block" style="height: 76px; width: auto; background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 !important;" />
-              <h1 class="text-base font-bold uppercase tracking-[0.22em] text-white">BLACK CODE EDITOR</h1>
+              <div class="font-serif text-3xl font-bold tracking-[0.22em] text-white uppercase" style="font-family: 'Cormorant Garamond', Georgia, serif;">VELOURA</div>
+              <h1 class="text-base font-bold uppercase tracking-[0.22em] text-white">VELOURA ADMIN</h1>
               <p class="text-xs text-white/70">${t("lockSub")}</p>
               <p class="text-[11px] font-medium text-white/90 bg-white/10 inline-block px-3 py-1 border border-white/20">
                 ${t("lockHint")}
@@ -2140,7 +1538,7 @@
         <div class="animate-view max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
           <!-- Financial & Operational KPIs -->
           <section class="grid grid-cols-2 lg:grid-cols-6 gap-3.5">
-            <div class="bg-[#111111] text-white p-4 border border-[#111111] col-span-2 lg:col-span-2">
+            <div class="bg-[#E11D74] hover:bg-[#BE185D] text-white p-4 border border-[#111111] col-span-2 lg:col-span-2">
               <div class="text-[10px] font-semibold uppercase tracking-[0.16em] opacity-75">${t("kpiNetProfit")}</div>
               <div class="text-2xl sm:text-3xl font-bold mt-1.5">${formatDA(netProfit)}</div>
               <div class="text-[11px] opacity-70 mt-1.5">
@@ -2175,7 +1573,7 @@
 
           <!-- Quick-Action Workflow Cards -->
           <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <button onclick="setActiveTab('commandeListe')" class="border border-[#E5E5E5] hover:border-[#111111] p-6 text-start flex items-start justify-between gap-4 transition group">
+            <button onclick="setActiveTab('commandeListe')" class="border border-[#E5E5E5] hover:border-[#E11D74] p-6 text-start flex items-start justify-between gap-4 transition group">
               <div class="space-y-1.5">
                 <div class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#6B7280]">01 • CALL & CONFIRM</div>
                 <h2 class="text-base font-bold group-hover:underline">${t("tabCommandes")} (${pendingOrders.length})</h2>
@@ -2184,7 +1582,7 @@
               <span class="text-xl font-light">→</span>
             </button>
 
-            <button onclick="setActiveTab('buyInventory')" class="border border-[#E5E5E5] hover:border-[#111111] p-6 text-start flex items-start justify-between gap-4 transition group">
+            <button onclick="setActiveTab('buyInventory')" class="border border-[#E5E5E5] hover:border-[#E11D74] p-6 text-start flex items-start justify-between gap-4 transition group">
               <div class="space-y-1.5">
                 <div class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#6B7280]">02 • DELIVERY AGENCY</div>
                 <h2 class="text-base font-bold group-hover:underline">${t("tabBuyInv")} (${shippingOrders.length + deliveredOrders.length + returnedOrders.length})</h2>
@@ -2193,7 +1591,7 @@
               <span class="text-xl font-light">→</span>
             </button>
 
-            <button onclick="setActiveTab('productInventory')" class="border border-[#E5E5E5] hover:border-[#111111] p-6 text-start flex items-start justify-between gap-4 transition group">
+            <button onclick="setActiveTab('productInventory')" class="border border-[#E5E5E5] hover:border-[#E11D74] p-6 text-start flex items-start justify-between gap-4 transition group">
               <div class="space-y-1.5">
                 <div class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#6B7280]">03 • CATALOG & VARIANTS</div>
                 <h2 class="text-base font-bold group-hover:underline">${t("tabProdInv")} (${adminState.products.length})</h2>
@@ -2202,7 +1600,7 @@
               <span class="text-xl font-light">→</span>
             </button>
 
-            <button onclick="setActiveTab('outOfStock')" class="border border-[#E5E5E5] hover:border-[#111111] p-6 text-start flex items-start justify-between gap-4 transition group">
+            <button onclick="setActiveTab('outOfStock')" class="border border-[#E5E5E5] hover:border-[#E11D74] p-6 text-start flex items-start justify-between gap-4 transition group">
               <div class="space-y-1.5">
                 <div class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#B91C1C]">04 • RESTOCK ALERTS</div>
                 <h2 class="text-base font-bold group-hover:underline">${t("tabOutOfStock")} (${outOfStockCount})</h2>
@@ -2211,7 +1609,7 @@
               <span class="text-xl font-light">→</span>
             </button>
 
-            <button onclick="setActiveTab('settings')" class="border border-[#E5E5E5] hover:border-[#111111] p-6 text-start flex items-start justify-between gap-4 transition group">
+            <button onclick="setActiveTab('settings')" class="border border-[#E5E5E5] hover:border-[#E11D74] p-6 text-start flex items-start justify-between gap-4 transition group">
               <div class="space-y-1.5">
                 <div class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#6B7280]">05 • CONFIGURATION</div>
                 <h2 class="text-base font-bold group-hover:underline">${t("tabSettings")}</h2>
@@ -2276,16 +1674,16 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-              <button onclick="exportCommandeCsv('confirmed')" class="px-4 py-2.5 bg-[#111111] text-white text-xs font-bold uppercase tracking-wider hover:opacity-85 transition">
+              <button onclick="exportCommandeCsv('confirmed')" class="px-4 py-2.5 bg-[#E11D74] hover:bg-[#BE185D] text-white text-xs font-bold uppercase tracking-wider hover:opacity-85 transition">
                 ⬇ ${t("exportCsvBtn")}
               </button>
               <button onclick="exportCommandeCsv('all')" class="px-4 py-2.5 border border-[#111111] text-xs font-semibold uppercase tracking-wider hover:bg-[#111111] hover:text-white transition">
                 ⬇ EXPORT ALL (CSV)
               </button>
-              <button onclick="setActiveTab('buyInventory')" class="px-4 py-2.5 border border-[#E5E5E5] text-xs font-semibold uppercase tracking-wider hover:border-[#111111] transition">
+              <button onclick="setActiveTab('buyInventory')" class="px-4 py-2.5 border border-[#E5E5E5] text-xs font-semibold uppercase tracking-wider hover:border-[#E11D74] transition">
                 ${t("tabBuyInv")} →
               </button>
-              <button type="button" onclick="setActiveTab('hub')" aria-label="Close" class="w-9 h-9 border border-[#E5E5E5] flex items-center justify-center text-sm hover:border-[#111111] transition">✕</button>
+              <button type="button" onclick="setActiveTab('hub')" aria-label="Close" class="w-9 h-9 border border-[#E5E5E5] flex items-center justify-center text-sm hover:border-[#E11D74] transition">✕</button>
             </div>
           </div>
 
@@ -2313,10 +1711,10 @@
                           <div class="space-y-2.5 flex-1">
                             <!-- Header Badges & Blacklist Warning -->
                             <div class="flex flex-wrap items-center gap-2">
-                              <span class="bg-[#111111] text-white text-xs font-bold px-2.5 py-0.5">${cmd.id}</span>
+                              <span class="bg-[#E11D74] hover:bg-[#BE185D] text-white text-xs font-bold px-2.5 py-0.5">${cmd.id}</span>
                               ${
                                 isConfirmed
-                                  ? `<span class="text-[11px] font-bold uppercase px-2.5 py-0.5 bg-[#111111] text-white">Confirmed — In Delivery</span>`
+                                  ? `<span class="text-[11px] font-bold uppercase px-2.5 py-0.5 bg-[#E11D74] hover:bg-[#BE185D] text-white">Confirmed — In Delivery</span>`
                                   : `<span class="text-[11px] font-semibold uppercase px-2.5 py-0.5 bg-[#F5F4F0] border border-[#E5E5E5]">Pending Call</span>`
                               }
                               <span class="font-bold text-sm">${custName}</span>
@@ -2381,7 +1779,7 @@
                                     : cur;
                                   const isSel = mappedCur === stOpt;
                                   return `<button type="button" onclick="updateOrderStatus('${cmd.id}', '${stOpt}')" class="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider transition ${
-                                    isSel ? "bg-[#111111] text-white" : "bg-white text-[#111111] hover:bg-[#F5F4F0]"
+                                    isSel ? "bg-[#E11D74] hover:bg-[#BE185D] text-white" : "bg-white text-[#111111] hover:bg-[#F5F4F0]"
                                   }">${stOpt}</button>`;
                                 })
                                 .join("")}
@@ -2390,7 +1788,7 @@
                             <button
                               type="button"
                               onclick="openWhatsAppConfirm('${cmd.id}')"
-                              class="px-3.5 py-2.5 border border-[#111111] bg-[#111111] text-white text-xs font-bold uppercase tracking-wider hover:opacity-85 transition flex items-center gap-1.5"
+                              class="px-3.5 py-2.5 border border-[#111111] bg-[#E11D74] hover:bg-[#BE185D] text-white text-xs font-bold uppercase tracking-wider hover:opacity-85 transition flex items-center gap-1.5"
                             >
                               <span>💬 WhatsApp Confirm</span>
                             </button>
@@ -2414,7 +1812,7 @@
 
                                   <button
                                     onclick="copyShippingSlip('${cmd.id}')"
-                                    class="px-3.5 py-2.5 border border-[#E5E5E5] bg-white hover:border-[#111111] text-xs font-medium"
+                                    class="px-3.5 py-2.5 border border-[#E5E5E5] bg-white hover:border-[#E11D74] text-xs font-medium"
                                   >
                                     📋 ${t("copySlipBtn")}
                                   </button>
@@ -2430,14 +1828,14 @@
 
                                   <button
                                     onclick="confirmBuyerOrder('${cmd.id}')"
-                                    class="px-5 py-2.5 bg-[#111111] text-white text-xs font-bold uppercase tracking-wider hover:opacity-85 transition"
+                                    class="px-5 py-2.5 bg-[#E11D74] hover:bg-[#BE185D] text-white text-xs font-bold uppercase tracking-wider hover:opacity-85 transition"
                                   >
                                     ✓ ${t("confirmOrderBtn")}
                                   </button>
 
                                   <button
                                     onclick="copyShippingSlip('${cmd.id}')"
-                                    class="px-3.5 py-2.5 border border-[#E5E5E5] hover:border-[#111111] text-xs font-medium"
+                                    class="px-3.5 py-2.5 border border-[#E5E5E5] hover:border-[#E11D74] text-xs font-medium"
                                   >
                                     📋 ${t("copySlipBtn")}
                                   </button>
@@ -2523,7 +1921,7 @@
       const itemsStr = (ord.items || [])
         .map((it) => `${it.titleFr} (${it.colorName} / ${it.size}) x${it.qty}`)
         .join(" + ");
-      const slipText = `${adminState.settings.brandName || "BLACK CODE"} | Réf: ${ord.id} | Client: ${ord.firstName} ${ord.lastName} | Tél: ${ord.phone} | Wilaya: ${wLabel} | Commune: ${ord.baladiya} | Mode: ${ord.deliveryType === "desk" || ord.deliveryType === "Stop-Desk" ? "STOP DESK" : "À DOMICILE"} | Articles: ${itemsStr} | Total COD: ${ord.totalPrice} DA`;
+      const slipText = `${adminState.settings.brandName || "VELOURA"} | Réf: ${ord.id} | Client: ${ord.firstName} ${ord.lastName} | Tél: ${ord.phone} | Wilaya: ${wLabel} | Commune: ${ord.baladiya} | Mode: ${ord.deliveryType === "desk" || ord.deliveryType === "Stop-Desk" ? "STOP DESK" : "À DOMICILE"} | Articles: ${itemsStr} | Total COD: ${ord.totalPrice} DA`;
 
       const ta = document.createElement("textarea");
       ta.value = slipText;
@@ -2565,9 +1963,9 @@
 
       const msg =
         `Bonjour ${ord.firstName} ${ord.lastName},\n` +
-        `Votre commande BLACK CODE *#${ord.id}* (${itemsSummary}) vers *${wLabel}* (${ord.baladiya} — ${delivMode}) est en cours de confirmation.\n` +
+        `Votre commande VELOURA *#${ord.id}* (${itemsSummary}) vers *${wLabel}* (${ord.baladiya} — ${delivMode}) est en cours de confirmation.\n` +
         `Total COD : *${formatDA(ord.totalPrice)}*.\n\n` +
-        `مرحباً ${ord.firstName}، تم تسجيل طلبيتكم #${ord.id} من BLACK CODE بقيمة ${formatDA(ord.totalPrice)} (${wLabel} - ${delivMode}). يرجى تأكيد العنوان للإرسال.`;
+        `مرحباً ${ord.firstName}، تم تسجيل طلبيتكم #${ord.id} من VELOURA بقيمة ${formatDA(ord.totalPrice)} (${wLabel} - ${delivMode}). يرجى تأكيد العنوان للإرسال.`;
 
       const url = `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
       window.open(url, "_blank");
@@ -2636,7 +2034,7 @@
           if (!navigator.canShare || navigator.canShare({ files: [csvFile] })) {
             await navigator.share({
               files: [csvFile],
-              title: "BLACK CODE Commandes"
+              title: "VELOURA Commandes"
             });
             showToast("CSV prêt à partager / enregistrer !");
             return;
@@ -2792,13 +2190,13 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="text-base sm:text-lg font-bold uppercase tracking-widest">BUY INVENTORY / ACHATS STOCK (${allBuys.length})</h2>
-              <p class="text-xs text-[#6B7280] mt-0.5">Journal quotidien des achats fournisseurs & total cumulé (noir_studio/buy_records)</p>
+              <p class="text-xs text-[#6B7280] mt-0.5">Journal quotidien des achats fournisseurs & total cumulé (stores/veloura/buy_records)</p>
             </div>
           </div>
 
           <!-- Grand Total Cumulative KPI Card -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="p-5 bg-[#111111] text-white border border-[#111111]">
+            <div class="p-5 bg-[#E11D74] hover:bg-[#BE185D] text-white border border-[#111111]">
               <div class="text-[10px] font-bold uppercase tracking-[0.18em] opacity-75">Total Cumulé des Achats (All Days)</div>
               <div class="text-2xl font-bold mt-2">${formatDA(grandTotalDA)}</div>
             </div>
@@ -2862,7 +2260,7 @@
               </label>
               <div class="flex items-center gap-4">
                 <div class="text-xs font-bold">Total Ligne : <span id="buy-line-total">${formatDA(editingRec ? editingRec.lineTotal : 15000)}</span></div>
-                <button type="submit" class="px-6 py-2.5 bg-[#111111] text-white text-xs font-bold uppercase tracking-widest hover:opacity-90 transition">
+                <button type="submit" class="px-6 py-2.5 bg-[#E11D74] hover:bg-[#BE185D] text-white text-xs font-bold uppercase tracking-widest hover:opacity-90 transition">
                   ${editingRec ? "Mettre à jour" : "+ Enregistrer Achat"}
                 </button>
               </div>
@@ -2904,7 +2302,7 @@
                               </div>
                               <div class="flex items-center gap-3">
                                 <span class="font-bold">${formatDA(r.lineTotal)}</span>
-                                <button type="button" onclick="editBuyRecord('${r.id}')" class="px-2.5 py-1 border border-[#E5E5E5] hover:border-[#111111] text-[10px] font-semibold uppercase">Edit</button>
+                                <button type="button" onclick="editBuyRecord('${r.id}')" class="px-2.5 py-1 border border-[#E5E5E5] hover:border-[#E11D74] text-[10px] font-semibold uppercase">Edit</button>
                                 <button type="button" onclick="deleteBuyRecord('${r.id}')" class="px-2.5 py-1 border border-[#E5E5E5] text-[#B91C1C] hover:border-[#B91C1C] text-[10px] font-semibold uppercase">✕</button>
                               </div>
                             </div>
@@ -2946,7 +2344,7 @@
               <h1 class="text-lg font-bold uppercase tracking-widest">${t("tabBuyInv")} (${visibleOrders.length})</h1>
               <p class="text-xs text-[#6B7280] mt-0.5">Historique des commandes terminées (Livrées & Retournées) — Synchronisé avec App 1</p>
             </div>
-            <button type="button" onclick="setActiveTab('hub')" aria-label="Close" class="w-9 h-9 border border-[#E5E5E5] flex items-center justify-center text-sm hover:border-[#111111] transition">✕</button>
+            <button type="button" onclick="setActiveTab('hub')" aria-label="Close" class="w-9 h-9 border border-[#E5E5E5] flex items-center justify-center text-sm hover:border-[#E11D74] transition">✕</button>
           </div>
 
           <!-- Two Prominent Summary Stat Cards: Total Delivered (Green) & Total Returned (Red) -->
@@ -2979,7 +2377,7 @@
               <button
                 type="button"
                 onclick="toggleShowHiddenHistory()"
-                class="px-3 py-1.5 border border-[#E5E5E5] bg-white text-[11px] font-semibold uppercase tracking-wider hover:border-[#111111] transition"
+                class="px-3 py-1.5 border border-[#E5E5E5] bg-white text-[11px] font-semibold uppercase tracking-wider hover:border-[#E11D74] transition"
               >
                 ${adminState.showHiddenHistory ? "Hide Hidden" : `Show Hidden (${hiddenCount})`}
               </button>
@@ -3030,7 +2428,7 @@
                             />
                             <div class="space-y-2 flex-1 min-w-0">
                               <div class="flex flex-wrap items-center gap-2.5">
-                                <span class="bg-[#111111] text-white text-xs font-bold px-2.5 py-0.5">${ord.id}</span>
+                                <span class="bg-[#E11D74] hover:bg-[#BE185D] text-white text-xs font-bold px-2.5 py-0.5">${ord.id}</span>
                                 <span class="font-bold text-sm">${ord.firstName} ${ord.lastName}</span>
                                 <span class="text-xs text-[#6B7280]">${wilayaLabel} (${ord.baladiya})</span>
                                 <span class="text-xs font-semibold" dir="ltr">• ${ord.phone}</span>
@@ -3125,7 +2523,7 @@
         if (selectedSet.has(o.id)) {
           o.hiddenInHistory = !o.hiddenInHistory;
           if (rtdb && o.firebaseKey) {
-            rtdb.ref(`noir_studio/orders/${o.firebaseKey}/hiddenInHistory`).set(o.hiddenInHistory).catch(() => {});
+            rtdb.ref(`stores/veloura/orders/${o.firebaseKey}/hiddenInHistory`).set(o.hiddenInHistory).catch(() => {});
           }
         }
       });
@@ -3148,7 +2546,7 @@
           </div>
           <p class="text-xs text-[#111111] font-medium">Supprimer définitivement ${count} commande(s) sélectionnée(s) ?</p>
           <div class="grid grid-cols-2 gap-2.5 pt-1">
-            <button type="button" onclick="closeModal()" class="py-2.5 border border-[#E5E5E5] text-xs font-bold uppercase tracking-wider hover:border-[#111111] transition">
+            <button type="button" onclick="closeModal()" class="py-2.5 border border-[#E5E5E5] text-xs font-bold uppercase tracking-wider hover:border-[#E11D74] transition">
               ANNULER
             </button>
             <button type="button" onclick="confirmDeleteSelectedBuyOrders()" class="py-2.5 bg-[#B91C1C] text-white text-xs font-bold uppercase tracking-wider hover:opacity-90 transition">
@@ -3181,13 +2579,13 @@
       if (rtdb) {
         for (const o of victims) {
           if (o.firebaseKey) {
-            await rtdb.ref(`noir_studio/orders/${o.firebaseKey}`).remove().catch(() => {});
+            await rtdb.ref(`stores/veloura/orders/${o.firebaseKey}`).remove().catch(() => {});
           }
           if (o.id && o.id !== o.firebaseKey) {
-            await rtdb.ref(`noir_studio/orders/${o.id}`).remove().catch(() => {});
+            await rtdb.ref(`stores/veloura/orders/${o.id}`).remove().catch(() => {});
           }
         }
-        await rtdb.ref("noir_studio/orders").set(adminState.orders).catch(() => {});
+        await rtdb.ref("stores/veloura/orders").set(adminState.orders).catch(() => {});
       }
 
       showToast("Commandes supprimées avec succès", false, true);
@@ -3247,10 +2645,10 @@
             </div>
 
             <div class="flex items-center gap-2">
-              <button onclick="openProductFormModal(null)" class="px-5 py-2.5 bg-[#111111] text-white text-xs font-bold uppercase tracking-wider hover:opacity-85 transition">
+              <button onclick="openProductFormModal(null)" class="px-5 py-2.5 bg-[#E11D74] hover:bg-[#BE185D] text-white text-xs font-bold uppercase tracking-wider hover:opacity-85 transition">
                 ${t("addNewProdBtn")}
               </button>
-              <button type="button" onclick="setActiveTab('hub')" aria-label="Close" class="w-9 h-9 border border-[#E5E5E5] flex items-center justify-center text-sm hover:border-[#111111] transition">✕</button>
+              <button type="button" onclick="setActiveTab('hub')" aria-label="Close" class="w-9 h-9 border border-[#E5E5E5] flex items-center justify-center text-sm hover:border-[#E11D74] transition">✕</button>
             </div>
           </div>
 
@@ -3270,7 +2668,7 @@
                         <div class="flex flex-wrap items-center gap-2">
                           <h3 class="text-sm font-bold">${prod.titleFr}</h3>
                           <span class="text-[10px] font-semibold uppercase px-2 py-0.5 bg-[#F5F4F0] border border-[#E5E5E5]">${prod.category}</span>
-                          ${prod.tag ? `<span class="text-[10px] font-bold uppercase px-2 py-0.5 bg-[#111111] text-white">${prod.tag}</span>` : ""}
+                          ${prod.tag ? `<span class="text-[10px] font-bold uppercase px-2 py-0.5 bg-[#E11D74] hover:bg-[#BE185D] text-white">${prod.tag}</span>` : ""}
                         </div>
                         <div class="text-xs text-[#6B7280]">${prod.titleAr}</div>
                         <div class="text-xs pt-0.5 flex flex-wrap gap-3">
@@ -3358,7 +2756,7 @@
           (src, idx) => `
           <div class="relative w-16 h-20 border border-[#E5E5E5] bg-[#F5F4F0]">
             <img src="${src}" class="w-full h-full object-cover" />
-            <button type="button" onclick="modalImagesBuffer.splice(${idx},1); refreshModalPhotoThumbs();" class="absolute top-0 end-0 bg-[#111111] text-white text-[10px] px-1.5">✕</button>
+            <button type="button" onclick="modalImagesBuffer.splice(${idx},1); refreshModalPhotoThumbs();" class="absolute top-0 end-0 bg-[#E11D74] hover:bg-[#BE185D] text-white text-[10px] px-1.5">✕</button>
           </div>
         `
         )
@@ -3510,17 +2908,17 @@
         <form onsubmit="saveProductModal(event, '${productId || ""}')" class="space-y-4">
           <div class="flex items-center justify-between border-b border-[#E5E5E5] pb-3">
             <h3 class="text-sm font-bold uppercase tracking-widest">${existing ? "Edit Product" : "Add New Product"}</h3>
-            <button type="button" onclick="closeModal()" aria-label="Close" class="w-8 h-8 border border-[#E5E5E5] flex items-center justify-center text-sm hover:border-[#111111] transition">✕</button>
+            <button type="button" onclick="closeModal()" aria-label="Close" class="w-8 h-8 border border-[#E5E5E5] flex items-center justify-center text-sm hover:border-[#E11D74] transition">✕</button>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-[11px] font-semibold uppercase mb-1">Title (Français) *</label>
-              <input id="pf-title-fr" type="text" required value="${existing ? existing.titleFr : ""}" placeholder="Ex: T-Shirt Boxy Noir" class="w-full border border-[#E5E5E5] focus:border-[#111111] px-3 py-2 text-xs focus:outline-none" />
+              <input id="pf-title-fr" type="text" required value="${existing ? existing.titleFr : ""}" placeholder="Ex: T-Shirt Boxy Noir" class="w-full border border-[#E5E5E5] focus:border-[#E11D74] px-3 py-2 text-xs focus:outline-none" />
             </div>
             <div>
               <label class="block text-[11px] font-semibold uppercase mb-1">Title (العربية) *</label>
-              <input id="pf-title-ar" type="text" required value="${existing ? existing.titleAr : ""}" placeholder="تيشيرت أسود واسع" class="w-full border border-[#E5E5E5] focus:border-[#111111] px-3 py-2 text-xs focus:outline-none" />
+              <input id="pf-title-ar" type="text" required value="${existing ? existing.titleAr : ""}" placeholder="تيشيرت أسود واسع" class="w-full border border-[#E5E5E5] focus:border-[#E11D74] px-3 py-2 text-xs focus:outline-none" />
             </div>
           </div>
 
@@ -3528,7 +2926,7 @@
             <div>
               <label class="block text-[11px] font-semibold uppercase mb-1">Category</label>
               <select id="pf-category" class="w-full border border-[#E5E5E5] px-2.5 py-2 text-xs bg-white">
-                ${["Tops", "Hoodies & Sweatshirts", "Bottoms", "Knitwear", "Jackets", "Accessories"]
+                ${["Teint", "Lèvres", "Yeux", "Coffrets"]
                   .map((c) => `<option value="${c}" ${existing && existing.category === c ? "selected" : ""}>${c}</option>`)
                   .join("")}
               </select>
@@ -3569,13 +2967,13 @@
           <div class="bg-[#FAFAFA] border border-[#E5E5E5] p-3.5 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="text-[11px] font-bold uppercase tracking-wider">Colors, Per-Color Photos & Size Stock</div>
-              <span id="modal-overall-stock-badge" class="text-[11px] font-bold px-2.5 py-0.5 bg-[#111111] text-white">Total Stock: 0 pcs</span>
+              <span id="modal-overall-stock-badge" class="text-[11px] font-bold px-2.5 py-0.5 bg-[#E11D74] hover:bg-[#BE185D] text-white">Total Stock: 0 pcs</span>
             </div>
 
             <div class="flex flex-wrap gap-1.5">
               ${PRESET_COLOR_SWATCHES.map(
                 (sw) => `
-                <button type="button" onclick="togglePresetColorInModal('${sw.nameFr}', '${sw.nameAr}', '${sw.hex}')" class="inline-flex items-center gap-1.5 px-2 py-1 text-[10px] font-semibold border border-[#E5E5E5] bg-white hover:border-[#111111]">
+                <button type="button" onclick="togglePresetColorInModal('${sw.nameFr}', '${sw.nameAr}', '${sw.hex}')" class="inline-flex items-center gap-1.5 px-2 py-1 text-[10px] font-semibold border border-[#E5E5E5] bg-white hover:border-[#E11D74]">
                   <span class="w-2.5 h-2.5 rounded-full border border-[#D4D4D4]" style="background-color:${sw.hex}"></span>
                   <span>${sw.nameFr}</span>
                 </button>
@@ -3616,7 +3014,7 @@
             </div>
           </div>
 
-          <button type="submit" class="w-full py-3.5 bg-[#111111] text-white text-xs font-bold uppercase tracking-widest hover:opacity-90 transition">
+          <button type="submit" class="w-full py-3.5 bg-[#E11D74] hover:bg-[#BE185D] text-white text-xs font-bold uppercase tracking-widest hover:opacity-90 transition">
             Save Product to Storefront
           </button>
         </form>
@@ -3745,7 +3143,7 @@
               <h1 class="text-lg font-bold uppercase tracking-widest">${t("tabOutOfStock")} (${zeroStockProducts.length})</h1>
               <p class="text-xs text-[#6B7280] mt-0.5">Articles à 0 pièce affichant "SOLD OUT" sur App 1</p>
             </div>
-            <button type="button" onclick="setActiveTab('hub')" aria-label="Close" class="w-9 h-9 border border-[#E5E5E5] flex items-center justify-center text-sm hover:border-[#111111] transition">✕</button>
+            <button type="button" onclick="setActiveTab('hub')" aria-label="Close" class="w-9 h-9 border border-[#E5E5E5] flex items-center justify-center text-sm hover:border-[#E11D74] transition">✕</button>
           </div>
 
           ${
@@ -3779,7 +3177,7 @@
                                         <span class="w-3 h-3 rounded-full border border-[#D4D4D4]" style="background-color:${c.hex}"></span>
                                         <span>${c.nameFr}</span>
                                       </div>
-                                      <button type="button" onclick="restockProductVariants('${prod.id}', ${cIdx})" class="px-3 py-1 bg-[#111111] text-white text-[10px] font-bold uppercase tracking-wider hover:opacity-90">
+                                      <button type="button" onclick="restockProductVariants('${prod.id}', ${cIdx})" class="px-3 py-1 bg-[#E11D74] hover:bg-[#BE185D] text-white text-[10px] font-bold uppercase tracking-wider hover:opacity-90">
                                         + Restock ${c.nameFr}
                                       </button>
                                     </div>
@@ -3847,33 +3245,33 @@
                 <h1 class="text-base font-bold uppercase tracking-widest">${t("tabSettings")}</h1>
                 <p class="text-xs text-[#6B7280] mt-1">Ces paramètres mettent à jour App 1 Storefront immédiatement.</p>
               </div>
-              <button type="button" onclick="setActiveTab('hub')" aria-label="Close" class="w-9 h-9 border border-[#E5E5E5] flex items-center justify-center text-sm hover:border-[#111111] transition">✕</button>
+              <button type="button" onclick="setActiveTab('hub')" aria-label="Close" class="w-9 h-9 border border-[#E5E5E5] flex items-center justify-center text-sm hover:border-[#E11D74] transition">✕</button>
             </div>
 
             <div>
               <label class="block text-[11px] font-semibold uppercase mb-1">Store Brand Name</label>
-              <input id="cfg-brand" type="text" required value="${s.brandName}" class="w-full border border-[#E5E5E5] focus:border-[#111111] px-3.5 py-2.5 text-xs focus:outline-none" />
+              <input id="cfg-brand" type="text" required value="${s.brandName}" class="w-full border border-[#E5E5E5] focus:border-[#E11D74] px-3.5 py-2.5 text-xs focus:outline-none" />
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-[11px] font-semibold uppercase mb-1">WhatsApp Orders Number (213...)</label>
-                <input id="cfg-wa" type="text" required value="${s.whatsappNumber || ''}" class="w-full border border-[#E5E5E5] focus:border-[#111111] px-3.5 py-2.5 text-xs focus:outline-none" />
+                <input id="cfg-wa" type="text" required value="${s.whatsappNumber || ''}" class="w-full border border-[#E5E5E5] focus:border-[#E11D74] px-3.5 py-2.5 text-xs focus:outline-none" />
               </div>
               <div>
                 <label class="block text-[11px] font-semibold uppercase mb-1">Customer Service WhatsApp (supportPhone)</label>
-                <input id="cfg-support-phone" type="text" required value="${s.supportPhone || s.whatsappNumber || ''}" class="w-full border border-[#E5E5E5] focus:border-[#111111] px-3.5 py-2.5 text-xs focus:outline-none" />
+                <input id="cfg-support-phone" type="text" required value="${s.supportPhone || s.whatsappNumber || ''}" class="w-full border border-[#E5E5E5] focus:border-[#E11D74] px-3.5 py-2.5 text-xs focus:outline-none" />
               </div>
             </div>
 
             <div>
               <label class="block text-[11px] font-semibold uppercase mb-1">Customer Support Phone (Display)</label>
-              <input id="cfg-phone" type="text" required value="${s.contactPhone || ''}" class="w-full border border-[#E5E5E5] focus:border-[#111111] px-3.5 py-2.5 text-xs focus:outline-none" />
+              <input id="cfg-phone" type="text" required value="${s.contactPhone || ''}" class="w-full border border-[#E5E5E5] focus:border-[#E11D74] px-3.5 py-2.5 text-xs focus:outline-none" />
             </div>
 
             <div>
               <label class="block text-[11px] font-semibold uppercase mb-1">6-Digit Owner PIN</label>
-              <input id="cfg-pin" type="text" pattern="[0-9]{6}" maxlength="6" required value="${s.adminPin}" class="w-full border border-[#E5E5E5] focus:border-[#111111] px-3.5 py-2.5 text-xs font-mono tracking-[0.3em] focus:outline-none" />
+              <input id="cfg-pin" type="text" pattern="[0-9]{6}" maxlength="6" required value="${s.adminPin}" class="w-full border border-[#E5E5E5] focus:border-[#E11D74] px-3.5 py-2.5 text-xs font-mono tracking-[0.3em] focus:outline-none" />
             </div>
 
             <div class="grid grid-cols-3 gap-3">
@@ -3891,7 +3289,7 @@
               </div>
             </div>
 
-            <button type="submit" class="w-full py-3.5 bg-[#111111] text-white text-xs font-bold uppercase tracking-widest hover:opacity-90 transition">
+            <button type="submit" class="w-full py-3.5 bg-[#E11D74] hover:bg-[#BE185D] text-white text-xs font-bold uppercase tracking-widest hover:opacity-90 transition">
               ${t("saveSettingsBtn")}
             </button>
           </form>
@@ -3902,7 +3300,7 @@
     function saveOwnerSettings(e) {
       e.preventDefault();
       adminState.settings = {
-        brandName: document.getElementById("cfg-brand").value.trim() || "BLACK CODE",
+        brandName: document.getElementById("cfg-brand").value.trim() || "VELOURA",
         whatsappNumber: document.getElementById("cfg-wa").value.trim(),
         supportPhone: document.getElementById("cfg-support-phone").value.trim(),
         contactPhone: document.getElementById("cfg-phone").value.trim(),
@@ -3917,7 +3315,7 @@
     }
 
     /*************************************************************************
-     * 10B. PROMO CODES MANAGER (noir_studio/promo_codes/)
+     * 10B. PROMO CODES MANAGER (stores/veloura/promo_codes/)
      *************************************************************************/
     function renderPromoCodesView() {
       const entries = Object.values(adminState.promoCodes || {});
@@ -3928,7 +3326,7 @@
               <h1 class="text-lg font-bold uppercase tracking-widest">PROMO CODES (${entries.length})</h1>
               <p class="text-xs text-[#6B7280] mt-0.5">Créez et gérez vos codes promotionnels synchronisés en temps réel.</p>
             </div>
-            <button type="button" onclick="setActiveTab('hub')" aria-label="Close" class="w-9 h-9 border border-[#E5E5E5] flex items-center justify-center text-sm hover:border-[#111111] transition">✕</button>
+            <button type="button" onclick="setActiveTab('hub')" aria-label="Close" class="w-9 h-9 border border-[#E5E5E5] flex items-center justify-center text-sm hover:border-[#E11D74] transition">✕</button>
           </div>
 
           <form onsubmit="event.preventDefault(); createPromoCode();" class="bg-[#FAFAFA] border border-[#E5E5E5] p-5 space-y-4">
@@ -3936,25 +3334,25 @@
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <div>
                 <label class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Code (ex: CODE10)</label>
-                <input id="promo-new-code" type="text" required placeholder="CODE10" class="w-full bg-white border border-[#E5E5E5] focus:border-[#111111] px-3 py-2 text-xs uppercase font-bold focus:outline-none" />
+                <input id="promo-new-code" type="text" required placeholder="CODE10" class="w-full bg-white border border-[#E5E5E5] focus:border-[#E11D74] px-3 py-2 text-xs uppercase font-bold focus:outline-none" />
               </div>
               <div>
                 <label class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Type</label>
-                <select id="promo-new-type" class="w-full bg-white border border-[#E5E5E5] focus:border-[#111111] px-3 py-2 text-xs focus:outline-none">
+                <select id="promo-new-type" class="w-full bg-white border border-[#E5E5E5] focus:border-[#E11D74] px-3 py-2 text-xs focus:outline-none">
                   <option value="percent">Pourcentage (%)</option>
                   <option value="fixed">Montant fixe (DA)</option>
                 </select>
               </div>
               <div>
                 <label class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Valeur (% ou DA)</label>
-                <input id="promo-new-value" type="number" min="1" required placeholder="10" class="w-full bg-white border border-[#E5E5E5] focus:border-[#111111] px-3 py-2 text-xs focus:outline-none" />
+                <input id="promo-new-value" type="number" min="1" required placeholder="10" class="w-full bg-white border border-[#E5E5E5] focus:border-[#E11D74] px-3 py-2 text-xs focus:outline-none" />
               </div>
               <div>
                 <label class="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] mb-1">Min. Commande (DA)</label>
-                <input id="promo-new-min" type="number" min="0" value="0" class="w-full bg-white border border-[#E5E5E5] focus:border-[#111111] px-3 py-2 text-xs focus:outline-none" />
+                <input id="promo-new-min" type="number" min="0" value="0" class="w-full bg-white border border-[#E5E5E5] focus:border-[#E11D74] px-3 py-2 text-xs focus:outline-none" />
               </div>
             </div>
-            <button type="submit" class="px-6 py-2.5 bg-[#111111] text-white text-xs font-bold uppercase tracking-widest hover:opacity-90 transition">
+            <button type="submit" class="px-6 py-2.5 bg-[#E11D74] hover:bg-[#BE185D] text-white text-xs font-bold uppercase tracking-widest hover:opacity-90 transition">
               + Créer Code Promo
             </button>
           </form>
@@ -3969,9 +3367,9 @@
                   <div class="p-4 flex flex-wrap items-center justify-between gap-3 bg-white">
                     <div class="space-y-1">
                       <div class="flex items-center gap-2">
-                        <span class="px-2.5 py-0.5 bg-[#111111] text-white text-xs font-bold tracking-wider">${pc.code}</span>
+                        <span class="px-2.5 py-0.5 bg-[#E11D74] hover:bg-[#BE185D] text-white text-xs font-bold tracking-wider">${pc.code}</span>
                         <span class="text-xs font-semibold">${pc.discountType === "percent" ? `-${pc.discountValue}%` : `-${formatDA(pc.discountValue)}`}</span>
-                        <span class="text-[11px] px-2 py-0.5 border ${pc.active !== false ? "border-[#111111] text-[#111111]" : "border-[#E5E5E5] text-[#9CA3AF]"}">
+                        <span class="text-[11px] px-2 py-0.5 border ${pc.active !== false ? "border-[#E11D74] text-[#E11D74]" : "border-[#E5E5E5] text-[#9CA3AF]"}">
                           ${pc.active !== false ? "ACTIF" : "INACTIF"}
                         </span>
                       </div>
