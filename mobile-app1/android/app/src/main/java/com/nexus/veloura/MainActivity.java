@@ -1,4 +1,4 @@
-﻿package com.nexus.veloura;
+package com.nexus.veloura;
 
 import com.getcapacitor.BridgeActivity;
 
